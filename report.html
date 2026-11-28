@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ridgeline Weather Network — Spring Health Report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 11mm 12mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+      background: #f3f4f6;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.38;
+      font-size: 12.5px;
+    }
+    .page {
+      max-width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 18px 22px;
+      border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .page { box-shadow: none; padding: 0; max-width: none; }
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2.5px solid #1e3a5f;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 19px;
+      color: #1e3a5f;
+      letter-spacing: -0.2px;
+    }
+    header .sub {
+      font-size: 11.5px;
+      color: #4b5563;
+      margin-top: 2px;
+    }
+    header .meta {
+      text-align: right;
+      font-size: 11px;
+      color: #4b5563;
+    }
+    .decisions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f9fafb;
+    }
+    .card.highlight {
+      border-color: #b45309;
+      background: #fffbeb;
+    }
+    .card h2 {
+      margin: 0 0 5px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #1e3a5f;
+    }
+    .card.highlight h2 { color: #92400e; }
+    .card p { margin: 0 0 5px 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .big-call {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    h3 {
+      margin: 0 0 6px 0;
+      font-size: 13px;
+      color: #1e3a5f;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 6px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      color: #1e3a5f;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-green { background: #dcfce7; color: #166534; }
+    .b-amber { background: #fef3c7; color: #92400e; }
+    .b-red   { background: #fee2e2; color: #991b1b; }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      font-size: 11.5px;
+    }
+    .box {
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 8px 11px;
+    }
+    ul { margin: 4px 0 0 0; padding-left: 16px; }
+    li { margin-bottom: 3px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>Ridgeline Schools Weather Network — Health Report</h1>
+        <div class="sub">Six-week spring review (1 March – 11 April 2025) • Prepared for Monday Coordinator Briefing</div>
+      </div>
+      <div class="meta">
+        <strong>8 Stations</strong> • 10-min logs<br />
+        Data &amp; GPS cross-checked
+      </div>
+    </header>
+
+    <div class="decisions-grid">
+      <div class="card">
+        <h2>1. What is good for the Spring Summary?</h2>
+        <p class="big-call">All 8 stations are usable with targeted fixes.</p>
+        <p><strong>Ready as-is:</strong> S01 (entirely clean — its extreme cold and wind are real mountain weather).</p>
+        <p><strong>Usable after simple software fixes:</strong> S02 (subtract 6.8 hPa after Mar 21), S05 (fix map coordinates; drop 3.5 days of bad humidity), S06 (shift clock +6 h after Mar 24), S07 (scale wind ×3.63 after Mar 26), S08 (remove duplicate Apr 5 rows).</p>
+        <p><strong>Exclude specific faulty periods:</strong> S03 temperature (80-hr flatline + 4 glitches) and S04 temperature (daytime overheating since mid-March) &amp; rain (clogged Mar 23 – Apr 2).</p>
+      </div>
+
+      <div class="card highlight">
+        <h2>2. Where to send the technician next week?</h2>
+        <p class="big-call">Send them to S04 — Foothills Community Garden.</p>
+        <p><strong>Why S04 first:</strong> It is the only station with an ongoing physical fault we <em>cannot</em> fix in software. After the fence/post was painted on Mar 15, daytime temperatures began reading ~2.4 °C too warm in sunlight (likely paint on or blocking the white radiation shield). Its rain funnel also clogged with leaves until Apr 2.</p>
+        <p><strong>1-hour checklist:</strong> Inspect/clean or replace the temperature shield louvers first, check the thermometer against a shaded reference, and fit a mesh leaf-guard over the rain funnel.</p>
+      </div>
+    </div>
+
+    <h3>Station-by-Station Summary for the Spring Climate Report</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Station</th>
+          <th style="width: 14%;">Status</th>
+          <th style="width: 34%;">What We Found</th>
+          <th style="width: 35%;">Action for Spring Summary</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>S01</strong><br/>Saddle Ridge Hut</td>
+          <td><span class="badge b-green">Use All</span></td>
+          <td>Coldest (−18.7 °C) and windiest (60.4 km/h), but matches its 2,913 m elevation and regional storms.</td>
+          <td><strong>Keep all data.</strong> Do not filter out the cold snaps or high winds — they are real.</td>
+        </tr>
+        <tr>
+          <td><strong>S02</strong><br/>North Mesa School</td>
+          <td><span class="badge b-amber">Fix Pressure</span></td>
+          <td>Spare pressure board installed Mar 21 17:20 UTC reads +6.8 hPa higher than nearby stations.</td>
+          <td><strong>Keep all except pressure</strong>, or subtract 6.8 hPa from pressure from Mar 21 17:20 onward.</td>
+        </tr>
+        <tr>
+          <td><strong>S03</strong><br/>Valley Library</td>
+          <td><span class="badge b-amber">Trim Temp</span></td>
+          <td>Temperature froze at 6.5 °C for 80 hours (Mar 18–21) plus 4 single-reading glitches (−40 / +85 °C).</td>
+          <td><strong>Exclude those 4 days/glitches</strong> from temperature. All other sensors are clean.</td>
+        </tr>
+        <tr>
+          <td><strong>S04</strong><br/>Foothills Garden</td>
+          <td><span class="badge b-red">Visit Needed</span></td>
+          <td>Daytime temp ~2.4 °C too high after Mar 15 painting; rain gauge clogged Mar 23–Apr 2, then dumped 33.4 mm when cleared.</td>
+          <td><strong>Exclude temperature</strong> from Mar 19 onward and <strong>exclude rain</strong> Mar 23 – Apr 2 16:30.</td>
+        </tr>
+        <tr>
+          <td><strong>S05</strong><br/>Eastside Rec</td>
+          <td><span class="badge b-amber">Fix Map &amp; RH</span></td>
+          <td>Station sheet lists latitude 39.57° instead of GPS 39.754° (20.5 km off). Humidity stuck at 99–105% Mar 7–11.</td>
+          <td><strong>Update station latitude</strong> to 39.754° N; <strong>exclude humidity</strong> Mar 7 12:00 – Mar 11 00:00.</td>
+        </tr>
+        <tr>
+          <td><strong>S06</strong><br/>South Hills Fire</td>
+          <td><span class="badge b-amber">Shift Clock</span></td>
+          <td>After Mar 24 battery swap, logger clock reset to local time (−6 hours behind UTC), confirmed by GPS and midday sun.</td>
+          <td><strong>Add +6 hours</strong> to all S06 timestamps from the Mar 24 reboot onward; data itself is healthy.</td>
+        </tr>
+        <tr>
+          <td><strong>S07</strong><br/>Riverbend Farm</td>
+          <td><span class="badge b-amber">Scale Wind</span></td>
+          <td>Replacement anemometer fitted Mar 26 15:40 UTC reads ~3.6× lower than the old one compared to neighbors.</td>
+          <td><strong>Multiply wind speed by 3.63</strong> from Mar 26 15:40 onward (or omit post-Mar 26 wind).</td>
+        </tr>
+        <tr>
+          <td><strong>S08</strong><br/>Plains Grange Hall</td>
+          <td><span class="badge b-amber">Deduplicate</span></td>
+          <td>35.7-hour gap Mar 16–18 (SIM plan ran out). Apr 5 was appended a second time at the end of the file.</td>
+          <td><strong>Delete the duplicate Apr 5 block</strong> at the end; leave the Mar 16–18 gap blank.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="footer-grid">
+      <div class="box">
+        <h3>What can wait (no trip needed next week)</h3>
+        <ul>
+          <li><strong>S07 (Riverbend Farm):</strong> Second priority if a spare visit opens up — ask the volunteer to note the new anemometer's model number so we can confirm the calibration factor.</li>
+          <li><strong>S06 (South Hills):</strong> Next routine visit, set the logger display back to UTC so it matches the rest of the network.</li>
+          <li><strong>S02 (North Mesa):</strong> Bring a calibration reference on a future school visit to zero the spare barometer.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>Good news for the volunteers</h3>
+        <ul>
+          <li><strong>No sensors are dead across the board.</strong> Every station has 4–6 clean weeks of core weather data.</li>
+          <li><strong>The maintenance notebook was essential:</strong> nearly every anomaly matched a volunteer's note (painting, battery swap, funnel cleaning, spare parts).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
