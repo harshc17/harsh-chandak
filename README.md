@@ -1,6 +1,4 @@
 Harsh Chandak
-[your.email@example.com]
-[Unlisted YouTube / Google Drive 3-minute video link]
 Run: python checker.py <path_to_data_pack>
 
 # Ridgeline Weather Network — Data Quality Checker
