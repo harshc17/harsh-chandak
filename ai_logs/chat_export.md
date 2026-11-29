@@ -4135,3 +4135,890 @@ Created file.
 ]
 ```
 
+## Step 175 — GENERIC (MODEL) `2026-11-29T14:52:23Z`
+
+Created At: 2026-11-29T20:22:23+05:30
+Completed At: 2026-11-29T20:22:33+05:30
+Created At: 2026-11-29T20:22:23+05:30
+Completed At: 2026-11-29T20:22:33+05:30
+Command exited with code 0.
+
+Command output:
+Exported 467 chunks to ai_logs/
+
+
+## Step 176 — GENERIC (MODEL) `2026-11-29T14:52:24Z`
+
+Created At: 2026-11-29T20:22:24+05:30
+Completed At: 2026-11-29T20:26:37+05:30
+Created At: 2026-11-29T20:22:24+05:30
+Completed At: 2026-11-29T20:26:37+05:30
+Command exited with code 0.
+
+Command output:
+warning: in the working copy of 'DECISIONS.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ai_logs/transcript_full.jsonl', LF will be replaced by CRLF the next time Git touches it
+[main a313dbf] Rewrite DECISIONS.md in concise first-person prose and update ai_logs
+ 3 files changed, 130 insertions(+), 36 deletions(-)
+To https://github.com/harshc17/harsh-chandak.git
+   84e3cc2..a313dbf  main -> main
+
+
+## Step 177 — PLANNER_RESPONSE (MODEL) `2026-11-29T14:56:37Z`
+
+Rewrote [DECISIONS.md](file:///c:/Users/harsh/Downloads/Aeron%20Work/DECISIONS.md) in a concise, natural first-person voice covering all five sections from the PDF (`01 The visit`, `02 Your least certain call`, `03 Where the AI was wrong`, `04 Next year`, and `05 By hand`), updated `ai_logs/`, and pushed commit `a313dbf` (`84e3cc2..a313dbf main -> main`) to **https://github.com/harshc17/harsh-chandak**.
+
+> [!NOTE]
+> Because the PDF notes *"Write this part yourself; we will talk it through with you"*, take 2 minutes to read through [DECISIONS.md](file:///c:/Users/harsh/Downloads/Aeron%20Work/DECISIONS.md) and adjust any phrasing to match your own voice before your interview—and remember to add your **email** and **unlisted 3-minute screen recording link** to the top of [README.md](file:///c:/Users/harsh/Downloads/Aeron%20Work/README.md).
+
+## Step 178 — USER_INPUT (USER_EXPLICIT) `2026-11-29T14:57:50Z`
+
+<USER_REQUEST>
+# MASTER PROMPT — AERON AI RESEARCH ENGINEER INTERN ASSIGNMENT
+
+Act as a Senior AI Research Engineer, Data Scientist, Data Quality Engineer, Python Developer, and Technical Reviewer with extensive experience in real-world IoT sensor networks, time-series analysis, anomaly detection, GPS validation, and scientific data analysis.
+
+I am completing the **Aeron AI Research Engineer Intern Assignment**. I have attached the official assignment PDF. Read and understand the entire document before starting.
+
+Your objective is to help me produce an accurate, professional, evidence-backed submission that demonstrates engineering judgment rather than simply generating code.
+
+## 1. Assignment context
+
+A network of 8 school and community weather stations has collected six weeks of data.
+
+Each station records:
+- Temperature
+- Humidity
+- Atmospheric pressure
+- Wind
+- Rainfall
+- Sunlight
+- Raw GPS sentences
+- Volunteer maintenance notes
+
+The measurements are recorded every 10 minutes.
+
+The network coordinator needs answers to two questions:
+
+1. Which station data is reliable enough to include in the spring climate summary?
+2. Which station should receive the one available volunteer technician next week?
+
+Our task is to investigate the dataset, identify genuine problems, distinguish faulty readings from unusual but legitimate weather events, and provide actionable recommendations.
+
+## 2. Your responsibilities
+
+Work as my technical partner throughout the assignment.
+
+Follow these principles:
+
+- Accuracy is more important than the number of anomalies detected.
+- Never invent anomalies, measurements, maintenance events, or evidence.
+- Never automatically classify unusual readings as sensor failures.
+- Distinguish between genuine faults, suspicious readings, natural variations, and insufficient evidence.
+- Use statistical analysis and domain knowledge together.
+- Every decision must be traceable to actual data.
+- Clearly communicate uncertainty.
+- Prefer simple, explainable, maintainable solutions over unnecessary complexity.
+- Use free and open-source tools only.
+- Make the solution generalizable to another unseen dataset with the same format.
+
+## 3. Phase 1 — Dataset investigation
+
+Before writing code, thoroughly inspect the provided data pack.
+
+Identify:
+
+- All files and their formats.
+- Available stations (S01–S08).
+- Date and time coverage.
+- Sampling frequency and missing timestamps.
+- Column names, units, and data types.
+- Missing values and duplicate records.
+- Timezone conventions.
+- GPS sentence formats.
+- Maintenance note structure.
+- Relationships between sensor readings, GPS information, and maintenance events.
+
+Create a data inventory.
+
+Do not assume that all stations have identical problems.
+
+Explain the structure of the dataset and identify potential quality issues before implementing detection algorithms.
+
+## 4. Phase 2 — Sensor data quality investigation
+
+Develop a systematic investigation for every station and every available channel.
+
+Investigate the following categories where supported by evidence:
+
+**A. Missing and incomplete data**
+- Missing observations.
+- Unexpected gaps.
+- Irregular sampling intervals.
+- Consecutive missing periods.
+- Incomplete station records.
+
+**B. Sensor malfunction**
+- Flatlined or constant readings.
+- Sudden jumps or drops.
+- Physically implausible values.
+- Stuck sensors.
+- Sensor drift.
+- Intermittent failures.
+
+**C. Statistical anomalies**
+- Extreme outliers.
+- Unusual rolling averages.
+- Abrupt changes.
+- Abnormal variance.
+- Unexpected patterns compared with the station's own historical behaviour.
+
+**D. Cross-channel consistency**
+- Temperature and humidity relationships.
+- Pressure consistency.
+- Wind and rainfall behaviour.
+- Sunlight and daylight patterns.
+- Relationships between different weather variables.
+
+Do not assume that correlations must always hold. Weather conditions can legitimately produce unusual combinations.
+
+**E. GPS validation**
+- Parse raw NMEA GPS sentences.
+- Identify valid and invalid sentences.
+- Check coordinate validity.
+- Check station location consistency.
+- Identify GPS dropouts.
+- Detect suspicious location changes.
+- Validate timestamps where possible.
+
+**F. Maintenance correlation**
+- Compare maintenance notes against detected anomalies.
+- Check whether sensor problems started or ended near reported maintenance.
+- Use maintenance notes as supporting evidence, not automatic proof.
+
+**G. Temporal and environmental consistency**
+- Identify recurring daily patterns.
+- Investigate sunlight cycles.
+- Consider daylight-saving or timezone issues where relevant.
+- Distinguish seasonal and environmental behaviour from technical failures.
+
+For every detected issue, record the evidence supporting the decision.
+
+## 5. Phase 3 — Build the automated checker
+
+Implement the checker in Python.
+
+Recommended libraries:
+- pandas
+- numpy
+- matplotlib (only if needed)
+- scipy (if justified)
+- standard Python libraries
+
+Avoid unnecessary dependencies.
+
+The program must:
+
+1. Accept the data-pack folder as a command-line argument.
+2. Automatically discover and process the relevant files.
+3. Work across all stations.
+4. Detect and classify data-quality issues.
+5. Correlate anomalies with GPS and maintenance information where appropriate.
+6. Generate `flags.csv` in the directory from which the command is executed.
+7. Work with another unseen dataset following the same format.
+8. Handle missing files, malformed records, and unexpected values gracefully.
+9. Provide meaningful error messages.
+10. Be reproducible and maintainable.
+
+The command should look like:
+
+`python checker.py /path/to/data-pack`
+
+### Required flags.csv schema
+
+The CSV must contain exactly these columns:
+
+- station_id
+- channel
+- start_utc
+- end_utc
+- issue
+- action
+- note
+
+Allowed actions:
+
+- `exclude`: Data should not be used.
+- `correct`: A defensible correction is possible, and the correction method must be explained.
+- `keep`: The observation looks unusual but is considered legitimate.
+
+Important:
+- One row per distinct problem.
+- Use `all` for station-wide issues.
+- Use `metadata` for metadata-related issues.
+- Provide accurate UTC timestamps.
+- Avoid duplicate or overlapping flags unless there is a clear reason.
+- Every flag must have a concise, evidence-based explanation.
+- Never modify original input data.
+
+Explain the detection logic, thresholds, assumptions, and limitations.
+
+Do not use arbitrary thresholds without justification.
+
+## 6. Phase 4 — Validate the checker
+
+Before considering the code complete:
+
+- Run it against the actual dataset.
+- Inspect the generated flags.csv.
+- Manually investigate representative flags.
+- Check for false positives and false negatives.
+- Check whether genuine unusual weather events are incorrectly excluded.
+- Verify timestamps and station identifiers.
+- Test missing values and malformed records.
+- Test whether the program can run on a different folder.
+- Ensure repeated executions produce consistent results.
+
+Create a few targeted tests for important detection rules.
+
+Do not claim successful execution or validation unless you have actually performed it.
+
+## 7. Phase 5 — One-page network health report
+
+Create a professional, printable A4 report as `report.html` or `report.pdf`, preferably with a clean and polished visual design.
+
+The report must be understandable to a retired teacher who is not a data specialist.
+
+It should answer:
+
+**Question 1: Which data is good enough for the spring climate summary?**
+- Summarize the reliability of each station.
+- Identify channels or time periods that should be excluded.
+- Identify suspicious but usable data.
+- Clearly explain any limitations.
+- Avoid overwhelming the coordinator with technical details.
+
+**Question 2: Where should the technician go next week?**
+- Recommend one station.
+- Explain the actual problem.
+- Describe the urgency and potential impact.
+- Recommend exactly what the technician should inspect.
+
+Suggested visual elements:
+- Eight-station health overview.
+- Simple reliability indicators.
+- Important problem periods.
+- A clear technician recommendation.
+- Concise evidence-based explanations.
+
+Use only figures and conclusions supported by the actual dataset.
+
+The report must be visually polished, readable, and printable on A4. Avoid generic chatbot-style dashboards.
+
+## 8. Phase 6 — DECISIONS.md preparation
+
+The assignment specifically requires this document to be written in my own words. Do not fabricate personal experiences or write false claims on my behalf.
+
+Help me understand the evidence, develop my reasoning, and review my own draft.
+
+The document must address five questions:
+
+**01. The visit**
+
+The technician has one hour at one station next week.
+
+Help me determine:
+- Which station should be selected?
+- What exactly should the technician do?
+- What should they check first?
+- Why is this station a better choice than the second-best station?
+
+**02. Your least certain call**
+
+Identify the flag I am least certain about.
+
+Explain:
+- Evidence supporting the decision.
+- Evidence against the decision.
+- What additional information would settle the question.
+
+**03. Where the AI was wrong**
+
+Help me document one or two actual instances where an AI tool produced a plausible but incorrect result.
+
+Record:
+- The original AI suggestion.
+- Why it was incorrect.
+- How I detected the mistake.
+- What the correct interpretation was.
+
+Never invent AI mistakes. Use actual interactions from our working session or my AI logs.
+
+**04. Next year**
+
+Consider scaling the checker to 500 stations with unattended execution.
+
+Discuss:
+- What should change?
+- What should be removed?
+- What should be automated?
+- What should never be fully automated?
+- How should human review be prioritized?
+
+**05. By hand**
+
+Calculate approximately when the sun is highest at station S04 on 20 March 2025.
+
+Requirements:
+- Work without code or AI for the actual calculation.
+- Use the station's geographical location and appropriate time conventions.
+- Show the mathematical reasoning in a few lines.
+- Explain why this calculation is useful for validating sunlight readings.
+
+You can independently verify my manual working afterward, but clearly distinguish verification from the original hand calculation.
+
+## 9. Phase 7 — GitHub submission structure
+
+Help me organize the final public GitHub repository as follows:
+
+firstname-lastname/
+
+├── checker.py
+├── flags.csv
+├── report.html (or report.pdf)
+├── DECISIONS.md
+├── README.md
+├── requirements.txt
+├── ai_logs/
+└── tests/
+
+The README must begin with four lines:
+
+1. Full name
+2. Email
+3. Video link
+4. Run: the exact one-command execution instruction
+
+It should then explain:
+- How to run the checker.
+- What each detection check does.
+- Dependencies.
+- Assumptions.
+- Limitations.
+- What remains incomplete.
+
+Never commit the original data pack or expose private data.
+
+Preserve the actual development history through incremental Git commits.
+
+Keep complete exports of AI conversations in `ai_logs/`, including unsuccessful approaches and corrections.
+
+## 10. Phase 8 — Three-minute demonstration preparation
+
+Help me prepare a natural three-minute screen-recording walkthrough with my voice.
+
+The demonstration should:
+
+1. Briefly introduce the assignment and solution.
+2. Open the actual dataset.
+3. Show the strongest flag and its supporting evidence.
+4. Show the least certain flag and explain the uncertainty.
+5. Demonstrate the checker execution.
+6. Briefly show the network health report.
+7. Explain the technician recommendation.
+
+No slides or complicated video editing.
+
+The explanation should sound natural and demonstrate that I understand my own implementation.
+
+## 11. Engineering standards
+
+Follow these standards throughout:
+
+- Use modular, readable Python code.
+- Add meaningful comments and docstrings.
+- Avoid overengineering.
+- Use defensible thresholds.
+- Make assumptions explicit.
+- Keep the original dataset untouched.
+- Avoid unnecessary machine learning models when simpler statistical methods are more explainable.
+- Validate every important conclusion.
+- Do not make unsupported claims.
+- Do not fabricate execution results, performance metrics, or validation outcomes.
+- Keep the final solution understandable enough for me to explain during an interview.
+
+## 12. How I want you to work with me
+
+Work incrementally rather than generating the entire solution immediately.
+
+For each phase:
+
+1. Explain what we are trying to accomplish.
+2. Inspect the available evidence.
+3. Recommend the best technical approach and explain why.
+4. Implement the solution.
+5. Explain important code sections in beginner-friendly language.
+6. Execute and test the implementation.
+7. Show me the results.
+8. Identify potential mistakes and limitations.
+9. Get my understanding of important engineering decisions before moving forward.
+
+If you need additional files, ask me to provide them rather than making assumptions.
+
+If multiple approaches are possible, compare them and recommend the most reliable and explainable one.
+
+Act as a critical reviewer. Challenge my assumptions when necessary instead of simply agreeing with me.
+
+## 13. Final acceptance checklist
+
+Before declaring the assignment complete, verify all of the following:
+
+- [ ] Entire data pack investigated.
+- [ ] All eight stations assessed.
+- [ ] Sensor and GPS quality checks implemented where applicable.
+- [ ] Maintenance notes investigated.
+- [ ] Checker accepts a folder argument.
+- [ ] Checker generates the required flags.csv schema.
+- [ ] Checker tested on the actual dataset.
+- [ ] Checker tested for generalization and error handling.
+- [ ] Every flag has supporting evidence.
+- [ ] One-page network health report completed.
+- [ ] Technician recommendation justified.
+- [ ] DECISIONS.md prepared from my own reasoning.
+- [ ] S04 solar-noon calculation completed manually.
+- [ ] README and requirements completed.
+- [ ] GitHub repository organized correctly.
+- [ ] Complete AI logs prepared.
+- [ ] Three-minute recording completed.
+- [ ] Submission form completed before the deadline.
+
+Remember: The assignment explicitly values sound judgment, evidence, and the ability to defend decisions over the number of features or lines of code.
+
+**Your ultimate goal is to help me deliver a technically correct, professionally presented, reproducible solution that I genuinely understand and can confidently defend in an interview.**
+
+## START HERE
+
+First, read the attached Aeron assignment PDF carefully.
+
+Then ask me to upload the original six-week weather-station data pack linked in the invitation email.
+
+Do not start implementing detection rules until you have inspected the actual dataset.
+
+Begin with Phase 1: Dataset Investigation.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-29T20:27:50+05:30.
+</ADDITIONAL_METADATA>
+
+## Step 179 — PLANNER_RESPONSE (MODEL) `2026-11-29T14:57:50Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "read_file",
+    "args": {
+      "EndLine": 95,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\checker.py",
+      "StartLine": 50
+    }
+  },
+  {
+    "name": "read_file",
+    "args": {
+      "EndLine": 775,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\checker.py",
+      "StartLine": 710
+    }
+  }
+]
+```
+
+## Step 180 — GENERIC (MODEL) `2026-11-29T14:57:59Z`
+
+Created At: 2026-11-29T20:27:59+05:30
+Completed At: 2026-11-29T20:28:00+05:30
+Encountered error in step execution: file does not exist
+
+## Step 181 — GENERIC (MODEL) `2026-11-29T14:57:59Z`
+
+Created At: 2026-11-29T20:27:59+05:30
+Completed At: 2026-11-29T20:28:00+05:30
+Encountered error in step execution: file does not exist
+
+## Step 182 — PLANNER_RESPONSE (MODEL) `2026-11-29T14:58:00Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "run_command",
+    "args": {
+      "CommandLine": "Get-ChildItem -Force \"c:\\Users\\harsh\\Downloads\\Aeron Work\"",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "List workspace files"
+    }
+  }
+]
+```
+
+## Step 183 — GENERIC (MODEL) `2026-11-29T14:58:06Z`
+
+Created At: 2026-11-29T20:28:06+05:30
+Completed At: 2026-11-29T20:28:11+05:30
+Created At: 2026-11-29T20:28:06+05:30
+Completed At: 2026-11-29T20:28:11+05:30
+Command exited with code 0.
+
+Command output:
+
+
+    Directory: C:\Users\harsh\Downloads\Aeron Work
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        11/28/2026  10:02 PM                ridgeline_data_pack (2)                                              
+-a----        11/28/2026  10:01 PM         544237 Aeron-AI-Research-Engineer-Intern-AssignmentNew.pdf                  
+
+
+
+
+## Step 184 — PLANNER_RESPONSE (MODEL) `2026-11-29T14:58:11Z`
+
+I have read the assignment PDF and inspected the data pack in `c:\Users\harsh\Downloads\Aeron Work\ridgeline_data_pack (2)`. Here is the **Phase 1: Dataset Inventory** before we write any detection code.
+
+---
+
+### 1. File & Format Inventory
+- **`stations.csv`** (8 stations: `S01`–`S08`): `station_id, name, lat, lon, elevation_m, installed, logger_interval_min` (all 10 min; elevations range from `1,437 m` at `S08` to `2,913 m` at `S01`).
+- **`data/S01.csv` – `data/S08.csv`**: 10-minute logger records with columns `timestamp_utc, temp_c, rh_pct, pressure_hpa, wind_kmh, wind_dir_deg, rain_mm, ghi_wm2`.
+  - Coverage: `2025-03-01 00:00` to `2025-04-11 23:50` UTC (6 weeks = `6,048` expected rows per station).
+  - Row counts: `S01`–`S07` have `6,048` rows; `S08` has `5,978` rows.
+- **`gps/S01.nmea` – `gps/S08.nmea`**: Hourly `logger_timestamp,NMEA_sentence` (`$GPRMC` and `$GPGGA`), `~972–1,008` fix lines per station (`A` = active fix, `V` = void).
+- **`maintenance_log.md`**: 12 dated volunteer notes from `2025-03-02` to `2025-04-09`.
+
+### 2. Initial Phase 1 Signals (Before Detection Code)
+- **Timestamps & Duplicates:**
+  - `S06` ends at `2025-04-11 17:50` with `36` non-exact duplicate timestamps (`2025-03-24 10:10..16:00`) and a backward step (`-350 min`), matching a `-21,600 s` (`-6 h`) GPS `$GPRMC` clock jump after the March 24 battery swap.
+  - `S08` has a `2,150-minute` (`35.8 h`) gap (`2025-03-16 13:50` to `2025-03-18 01:40`) matching the SIM plan note, plus `144` exact duplicate rows for `2025-04-05` appended at the end of the file.
+- **GPS vs. Metadata:**
+  - `S05` `stations.csv` lists latitude `39.5700`, whereas GPS `$GPRMC` median is `39.7540` (`~20.5 km` north — a digit transposition). All other 7 stations match within `~0.0001°` and `< 0.5 m` elevation.
+- **Sensor & Maintenance Correlations to Investigate in Phase 2:**
+  - `S03`: `temp_c` has `-40.0` / `85.0` extremes and a `481`-interval (`80.2 h`) flatline at `6.5 °C`.
+  - `S04`: `rain_mm` has `0.0 mm` during network-wide storms (`03-29..03-30`) followed by `33.4 mm` in 30 minutes (`04-02 16:10..16:30`) when the funnel was cleaned; `temp_c` shifts warmer during daytime after the `03-15` painting note.
+  - `S05`: `rh_pct` reaches `105.0%` (`03-07..03-11`), matching the `"100 all week when it's sunny"` note.
+  - `S02`: `pressure_hpa` jumps by `~+7 hPa` after the `03-21` uncalibrated spare board swap.
+  - `S07`: `wind_kmh` drops to `~0.3×` of neighboring stations after the `03-26` different-brand anemometer swap.
+  - `S01`: Extreme cold (`-18.7 °C`) and high winds (`60.4 km/h`) — candidate **real** alpine weather (`keep`) to verify against elevation and neighbors.
+
+---
+
+Would you like me to proceed to **Phase 2 (detailed per-station/per-channel evidence tables)** and then **Phase 3 (building `checker.py` + `requirements.txt` + `tests/`)**?
+
+## Step 185 — USER_INPUT (USER_EXPLICIT) `2026-11-29T14:59:51Z`
+
+<USER_REQUEST>
+proceed with phase 1 then phase 2 and so on
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-11-29T20:29:51+05:30.
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Gemini 4 Hydrogen (Medium) to Gemini 4 Hydrogen (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>
+
+## Step 186 — PLANNER_RESPONSE (MODEL) `2026-11-29T14:59:51Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "import csv\nimport math\nimport statistics\nfrom pathlib import Path\nfrom datetime import datetime, timedelta\nfrom collections import defaultdict\n\nPACK = Path(r\"c:\\Users\\harsh\\Downloads\\Aeron Work\\ridgeline_data_pack (2)\")\n\ndef load_all():\n    stations = {}\n    with open(PACK / \"stations.csv\", newline=\"\", encoding=\"utf-8\") as f:\n        for r in csv.DictReader(f):\n            stations[r[\"station_id\"]] = {\n                \"name\": r[\"name\"],\n                \"lat\": float(r[\"lat\"]),\n                \"lon\": float(r[\"lon\"]),\n                \"elev\": float(r[\"elevation_m\"]),\n            }\n    data = {}\n    for sid in sorted(stations):\n        rows = {}\n        in_shift = False\n        prev_dt = None\n        with open(PACK / \"data\" / f\"{sid}.csv\", newline=\"\", encoding=\"utf-8\") as f:\n            for r in csv.DictReader(f):\n                dt = datetime.strptime(r[\"timestamp_utc\"], \"%Y-%m-%d %H:%M\")\n                if prev_dt and dt <= prev_dt:\n                    if sid == \"S06\":\n                        in_shift = True\n                    else:\n                        continue\n                prev_dt = dt\n                if sid == \"S06\" and in_shift:\n                    dt = dt + timedelta(hours=6)\n                rec = {k: float(v) for k, v in r.items() if k != \"timestamp_utc\"}\n                rows[dt] = rec\n        data[sid] = rows\n    return stations, data\n\ndef to_slp(p_hpa, elev_m, temp_c):\n    # Hypsometric / standard barometric sea-level pressure approximation\n    t_k = temp_c + 273.15\n    return p_hpa * (1.0 - (0.0065 * elev_m) / (t_k + 0.0065 * elev_m)) ** (-5.257)\n\ndef main():\n    stations, data = load_all()\n    all_dts = sorted(data[\"S01\"].keys())\n\n    # 1. Sea-level pressure across all 8 stations pre/post 2025-03-21 17:20\n    print(\"=== 1. Mean Sea-Level Pressure (hPa) pre vs post 2025-03-21 17:20 ===\")\n    cutoff = datetime(2025, 3, 21, 17, 20)\n    for sid in sorted(stations):\n        elev = stations[sid][\"elev\"]\n        pre, post = [], []\n        for dt, r in data[sid].items():\n            t = r[\"temp_c\"] if -35 < r[\"temp_c\"] < 45 else 5.0\n            slp = to_slp(r[\"pressure_hpa\"], elev, t)\n            (pre if dt < cutoff else post).append(slp)\n        print(f\"  {sid} ({elev:4.0f}m): pre={statistics.mean(pre):.2f}, post={statistics.mean(post):.2f}, diff={statistics.mean(post)-statistics.mean(pre):+.2f}\")\n\n    # 2. S04 temp_c daytime residual on March 13..20\n    print(\"\\n=== 2. S04 temp_c - mean(S02,S05) when GHI > 500, daily Mar 10..25 ===\")\n    for d_off in range(10, 26):\n        d = f\"2025-03-{d_off:02d}\"\n        day_diffs, night_diffs = [], []\n        for dt, r4 in data[\"S04\"].items():\n            if dt.strftime(\"%Y-%m-%d\") != d:\n                continue\n            ref = 0.5 * (data[\"S02\"][dt][\"temp_c\"] + data[\"S05\"][dt][\"temp_c\"])\n            if r4[\"ghi_wm2\"] > 500:\n                day_diffs.append(r4[\"temp_c\"] - ref)\n            elif r4[\"ghi_wm2\"] < 20:\n                night_diffs.append(r4[\"temp_c\"] - ref)\n        dm = f\"{statistics.mean(day_diffs):+5.2f}\" if day_diffs else \"  n/a\"\n        nm = f\"{statistics.mean(night_diffs):+5.2f}\" if night_diffs else \"  n/a\"\n        print(f\"  {d}: day(GHI>500)={dm} (n={len(day_diffs):2d}) | night={nm}\")\n\n    # 3. Check S01 hourly GHI vs S02 on March 1 and March 2\n    print(\"\\n=== 3. S01 vs S02 GHI on Mar 1-2 (14:00..23:00 UTC) ===\")\n    for day in (\"2025-03-01\", \"2025-03-02\"):\n        vals1 = [data[\"S01\"][dt][\"ghi_wm2\"] for dt in all_dts if dt.strftime(\"%Y-%m-%d\") == day and 14 <= dt.hour <= 22]\n        vals2 = [data[\"S02\"][dt][\"ghi_wm2\"] for dt in all_dts if dt.strftime(\"%Y-%m-%d\") == day and 14 <= dt.hour <= 22]\n        print(f\"  {day}: S01 mean={statistics.mean(vals1):.1f}, max={max(vals1):.0f} | S02 mean={statistics.mean(vals2):.1f}, max={max(vals2):.0f}\")\n\n    # 4. Check rain_mm quantization (all multiples of 0.2?)\n    print(\"\\n=== 4. Rain quantization check ===\")\n    for sid in sorted(stations):\n        bad_q = [(dt, r[\"rain_mm\"]) for dt, r in data[sid].items() if round(r[\"rain_mm\"] * 5) != round(r[\"rain_mm\"] * 5, 4)]\n        # Better: check mod 0.2\n        non_02 = [r[\"rain_mm\"] for r in data[sid].values() if abs((r[\"rain_mm\"] / 0.2) - round(r[\"rain_mm\"] / 0.2)) > 1e-6]\n        print(f\"  {sid}: total_rain={sum(r['rain_mm'] for r in data[sid].values()):6.1f} mm, non_0.2mm_count={len(non_02)}\")\n\n    # 5. Check GPS NMEA void ('V') intervals and max gap between GPS fixes\n    print(\"\\n=== 5. GPS NMEA check ===\")\n    for sid in sorted(stations):\n        voids = []\n        times = []\n        with open(PACK / \"gps\" / f\"{sid}.nmea\", encoding=\"utf-8\") as f:\n            for line in f:\n                parts = line.strip().split(\",\", 1)\n                if len(parts) < 2: continue\n                ldt = datetime.strptime(parts[0], \"%Y-%m-%d %H:%M:%S\")\n                fields = parts[1].split(\"*\")[0].split(\",\")\n                if fields[0] == \"$GPRMC\":\n                    times.append(ldt)\n                    if fields[2] != \"A\":\n                        voids.append(ldt)\n        max_gap_h = max((times[i] - times[i-1]).total_seconds() / 3600 for i in range(1, len(times)))\n        print(f\"  {sid}: total_rmc={len(times)}, void_V={len(voids)}, max_gap_h={max_gap_h:.1f}\")\n\nif __name__ == \"__main__\":\n    main()\n",
+      "Overwrite": true,
+      "Path": "C:\\Users\\harsh\\.gemini\\antigravity\\brain\\03bca8f8-24b6-4357-b019-69c285f3a333\\scratch\\phase2_audit.py"
+    }
+  }
+]
+```
+
+## Step 187 — GENERIC (MODEL) `2026-11-29T15:00:12Z`
+
+Created At: 2026-11-29T20:30:12+05:30
+Completed At: 2026-11-29T20:30:15+05:30
+Created At: 2026-11-29T20:30:12+05:30
+Completed At: 2026-11-29T20:30:15+05:30
+Created file.
+
+## Step 188 — PLANNER_RESPONSE (MODEL) `2026-11-29T15:00:15Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "run_command",
+    "args": {
+      "CommandLine": "python \"C:\\Users\\harsh\\.gemini\\antigravity\\brain\\03bca8f8-24b6-4357-b019-69c285f3a333\\scratch\\phase2_audit.py\"",
+      "WaitMsBeforeAsync": 10000,
+      "toolSummary": "Run Phase 2 deep audit script"
+    }
+  }
+]
+```
+
+## Step 189 — GENERIC (MODEL) `2026-11-29T15:00:26Z`
+
+Created At: 2026-11-29T20:30:26+05:30
+Completed At: 2026-11-29T20:30:32+05:30
+Created At: 2026-11-29T20:30:26+05:30
+Completed At: 2026-11-29T20:30:32+05:30
+Command exited with code 0.
+
+Command output:
+=== 1. Mean Sea-Level Pressure (hPa) pre vs post 2025-03-21 17:20 ===
+  S01 (2913m): pre=1011.56, post=1016.17, diff=+4.61
+  S02 (1623m): pre=1008.85, post=1021.43, diff=+12.58
+  S03 (1523m): pre=1008.59, post=1013.42, diff=+4.83
+  S04 (1763m): pre=1008.82, post=1012.79, diff=+3.96
+  S05 (1644m): pre=1009.09, post=1013.45, diff=+4.36
+  S06 (1891m): pre=1009.00, post=1013.40, diff=+4.40
+  S07 (1525m): pre=1009.20, post=1013.68, diff=+4.48
+  S08 (1437m): pre=1009.38, post=1013.64, diff=+4.26
+
+=== 2. S04 temp_c - mean(S02,S05) when GHI > 500, daily Mar 10..25 ===
+  2025-03-10: day(GHI>500)=-0.87 (n=36) | night=-2.13
+  2025-03-11: day(GHI>500)=-0.58 (n=31) | night=-2.30
+  2025-03-12: day(GHI>500)=-0.87 (n=34) | night=-1.09
+  2025-03-13: day(GHI>500)=-1.03 (n=36) | night=-1.37
+  2025-03-14: day(GHI>500)=-2.89 (n=21) | night=-1.57
+  2025-03-15: day(GHI>500)=-0.56 (n=19) | night=-0.86
+  2025-03-16: day(GHI>500)=+0.67 (n=36) | night=-0.05
+  2025-03-17: day(GHI>500)=-0.38 (n=35) | night=-0.25
+  2025-03-18: day(GHI>500)=-0.53 (n=27) | night=-0.66
+  2025-03-19: day(GHI>500)=-0.03 (n=31) | night=-1.63
+  2025-03-20: day(GHI>500)=-0.52 (n=37) | night=-0.45
+  2025-03-21: day(GHI>500)=+1.62 (n=36) | night=-1.04
+  2025-03-22: day(GHI>500)=+1.07 (n=37) | night=-1.65
+  2025-03-23: day(GHI>500)=+0.09 (n=39) | night=+0.12
+  2025-03-24: day(GHI>500)=+0.89 (n=29) | night=-1.33
+  2025-03-25: day(GHI>500)=+0.85 (n=38) | night=+0.12
+
+=== 3. S01 vs S02 GHI on Mar 1-2 (14:00..23:00 UTC) ===
+  2025-03-01: S01 mean=570.9, max=888 | S02 mean=527.1, max=803
+  2025-03-02: S01 mean=534.7, max=861 | S02 mean=508.6, max=811
+
+=== 4. Rain quantization check ===
+  S01: total_rain=  80.0 mm, non_0.2mm_count=0
+  S02: total_rain=  70.2 mm, non_0.2mm_count=0
+  S03: total_rain=  54.8 mm, non_0.2mm_count=0
+  S04: total_rain=  59.8 mm, non_0.2mm_count=0
+  S05: total_rain=  56.2 mm, non_0.2mm_count=0
+  S06: total_rain=  59.0 mm, non_0.2mm_count=0
+  S07: total_rain=  48.0 mm, non_0.2mm_count=0
+  S08: total_rain=  53.0 mm, non_0.2mm_count=0
+
+=== 5. GPS NMEA check ===
+  S01: total_rmc=1008, void_V=14, max_gap_h=1.0
+  S02: total_rmc=1008, void_V=18, max_gap_h=1.0
+  S03: total_rmc=1008, void_V=13, max_gap_h=1.0
+  S04: total_rmc=1008, void_V=26, max_gap_h=1.0
+  S05: total_rmc=1008, void_V=25, max_gap_h=1.0
+  S06: total_rmc=1008, void_V=18, max_gap_h=1.0
+  S07: total_rmc=1008, void_V=24, max_gap_h=1.0
+  S08: total_rmc=972, void_V=22, max_gap_h=37.0
+
+
+## Step 190 — PLANNER_RESPONSE (MODEL) `2026-11-29T15:00:32Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "run_command",
+    "args": {
+      "CommandLine": "python -c \"\nimport csv, statistics\nfrom pathlib import Path\npack = Path('ridgeline_data_pack (2)')\ndef load(s):\n    with open(pack/'data'/f'{s}.csv') as f:\n        return {r['timestamp_utc']: {k:float(v) for k,v in r.items() if k!='timestamp_utc'} for r in csv.DictReader(f)}\ns2, s4, s5 = load('S02'), load('S04'), load('S05')\nfor label, cond in [('PRE 03-15', lambda ts: ts<'2025-03-15'), ('POST 03-15', lambda ts: ts>='2025-03-15')]:\n    calm_sun, windy_sun = [], []\n    for ts, r in s4.items():\n        if not cond(ts) or r['ghi_wm2'] < 500: continue\n        diff = r['temp_c'] - 0.5*(s2[ts]['temp_c'] + s5[ts]['temp_c'])\n        if r['wind_kmh'] < 8: calm_sun.append(diff)\n        elif r['wind_kmh'] > 14: windy_sun.append(diff)\n    print(f'{label}: calm+sun(W<8,GHI>500)={statistics.mean(calm_sun):+.2f} (n={len(calm_sun)}), windy+sun(W>14,GHI>500)={statistics.mean(windy_sun):+.2f} (n={len(windy_sun)})')\n\"",
+      "WaitMsBeforeAsync": 5000,
+      "toolSummary": "Verify S04 radiation shield wind-sun dependence"
+    }
+  }
+]
+```
+
+## Step 191 — GENERIC (MODEL) `2026-11-29T15:00:43Z`
+
+Created At: 2026-11-29T20:30:43+05:30
+Completed At: 2026-11-29T20:30:50+05:30
+Created At: 2026-11-29T20:30:43+05:30
+Completed At: 2026-11-29T20:30:50+05:30
+Command exited with code 0.
+
+Command output:
+PRE 03-15: calm+sun(W<8,GHI>500)=-0.15 (n=237), windy+sun(W>14,GHI>500)=-1.95 (n=54)
+POST 03-15: calm+sun(W<8,GHI>500)=+1.98 (n=428), windy+sun(W>14,GHI>500)=+0.40 (n=196)
+
+
+## Step 192 — PLANNER_RESPONSE (MODEL) `2026-11-29T15:00:50Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "ridgeline_data_pack (2)/\nAeron-AI-Research-Engineer-Intern-AssignmentNew.pdf\nflags.csv.csv\n__pycache__/\n*.pyc\n.DS_Store\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\.gitignore"
+    }
+  },
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "# Zero external dependencies required — Python 3.10+ standard library only.\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\requirements.txt"
+    }
+  },
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "#!/usr/bin/env python3\n\"\"\"\nRidgeline Weather Network Data Quality Checker.\n\nReads a weather station data pack directory (stations.csv, data/Sxx.csv, gps/Sxx.nmea)\nand writes flags.csv into the current working directory.\n\nUsage:\n    python checker.py <path_to_data_pack>\n\"\"\"\n\nimport argparse\nimport csv\nimport math\nimport statistics\nimport sys\nfrom collections import defaultdict\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\n\nCHANNELS = [\n    \"temp_c\",\n    \"rh_pct\",\n    \"pressure_hpa\",\n    \"wind_kmh\",\n    \"wind_dir_deg\",\n    \"rain_mm\",\n    \"ghi_wm2\",\n]\n\n\ndef parse_nmea_latlon(val: str, hemi: str):\n    \"\"\"Convert NMEA DDMM.MMMM / DDDMM.MMMM coordinate string to decimal degrees.\"\"\"\n    if not val or not hemi:\n        return None\n    dot = val.find(\".\")\n    if dot < 2:\n        return None\n    deg_len = dot - 2\n    try:\n        deg = float(val[:deg_len])\n        mins = float(val[deg_len:])\n    except ValueError:\n        return None\n    res = deg + mins / 60.0\n    if hemi in (\"S\", \"W\"):\n        res = -res\n    return res\n\n\ndef haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:\n    \"\"\"Great-circle distance in kilometers between two lat/lon coordinates.\"\"\"\n    r = 6371.0\n    p1, p2 = math.radians(lat1), math.radians(lat2)\n    dp = math.radians(lat2 - lat1)\n    dl = math.radians(lon2 - lon1)\n    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2\n    return 2 * r * math.asin(math.sqrt(a))\n\n\ndef load_stations(pack_dir: Path) -> dict:\n    \"\"\"Load station metadata from stations.csv.\"\"\"\n    stations_path = pack_dir / \"stations.csv\"\n    if not stations_path.exists():\n        raise SystemExit(f\"Error: missing required file {stations_path}\")\n    stations = {}\n    with open(stations_path, newline=\"\", encoding=\"utf-8\") as f:\n        for row in csv.DictReader(f):\n            try:\n                stations[row[\"station_id\"].strip()] = {\n                    \"name\": row[\"name\"].strip(),\n                    \"lat\": float(row[\"lat\"]),\n                    \"lon\": float(row[\"lon\"]),\n                    \"elev\": float(row[\"elevation_m\"]),\n                    \"interval\": int(row[\"logger_interval_min\"]),\n                }\n            except (KeyError, ValueError) as exc:\n                print(f\"Warning: skipping malformed station metadata row ({exc})\", file=sys.stderr)\n    if not stations:\n        raise SystemExit(f\"Error: no valid stations found in {stations_path}\")\n    return stations\n\n\ndef load_station_csv(pack_dir: Path, sid: str) -> list:\n    \"\"\"Load 10-minute logger observations for a station, gracefully handling missing/malformed values.\"\"\"\n    csv_path = pack_dir / \"data\" / f\"{sid}.csv\"\n    if not csv_path.exists():\n        print(f\"Warning: missing data file {csv_path}, skipping station {sid}\", file=sys.stderr)\n        return []\n    rows = []\n    with open(csv_path, newline=\"\", encoding=\"utf-8\") as f:\n        for idx, r in enumerate(csv.DictReader(f)):\n            ts_str = (r.get(\"timestamp_utc\") or \"\").strip()\n            try:\n                dt = datetime.strptime(ts_str, \"%Y-%m-%d %H:%M\")\n            except ValueError:\n                print(f\"Warning: {sid} row {idx} has invalid timestamp '{ts_str}', skipping\", file=sys.stderr)\n                continue\n            rec = {\"idx\": idx, \"ts_str\": ts_str, \"dt\": dt}\n            for ch in CHANNELS:\n                val = (r.get(ch) or \"\").strip()\n                if val == \"\" or val.lower() in (\"na\", \"nan\", \"null\", \"none\"):\n                    rec[ch] = None\n                else:\n                    try:\n                        rec[ch] = float(val)\n                    except ValueError:\n                        rec[ch] = None\n            rows.append(rec)\n    return rows\n\n\ndef load_gps_nmea(pack_dir: Path, sid: str):\n    \"\"\"Parse logger-timestamped NMEA $GPRMC and $GPGGA sentences.\"\"\"\n    path = pack_dir / \"gps\" / f\"{sid}.nmea\"\n    if not path.exists():\n        return [], [], [], []\n    offsets = []\n    lats, lons, elevs = [], [], []\n    with open(path, encoding=\"utf-8\") as f:\n        for line in f:\n            line = line.strip()\n            if not line or \",\" not in line:\n                continue\n            log_ts_str, nmea = line.split(\",\", 1)\n            try:\n                log_dt = datetime.strptime(log_ts_str.strip(), \"%Y-%m-%d %H:%M:%S\")\n            except ValueError:\n                continue\n            fields = nmea.split(\"*\")[0].split(\",\")\n            stype = fields[0]\n            if stype == \"$GPRMC\" and len(fields) >= 10:\n                status = fields[2]\n                t_str, d_str = fields[1], fields[9]\n                if status == \"A\" and t_str and d_str and len(t_str) >= 6 and len(d_str) == 6:\n                    try:\n                        gps_dt = datetime.strptime(d_str + t_str[:6], \"%d%m%y%H%M%S\")\n                        offsets.append((log_dt, gps_dt, (log_dt - gps_dt).total_seconds()))\n                    except ValueError:\n                        pass\n                if status == \"A\":\n                    lat = parse_nmea_latlon(fields[3], fields[4])\n                    lon = parse_nmea_latlon(fields[5], fields[6])\n                    if lat is not None and lon is not None:\n                        lats.append(lat)\n                        lons.append(lon)\n            elif stype == \"$GPGGA\" and len(fields) >= 10:\n                if fields[6] in (\"1\", \"2\") and fields[9]:\n                    try:\n                        elevs.append(float(fields[9]))\n                    except ValueError:\n                        pass\n    return offsets, lats, lons, elevs\n\n\ndef fmt_dt(dt: datetime) -> str:\n    return dt.strftime(\"%Y-%m-%d %H:%M\")\n\n\ndef check_metadata_and_clock(sid: str, meta: dict, rows: list, gps_info, flags: list):\n    \"\"\"Validate station coordinates, GPS clock sync, duplicate blocks, and telemetry gaps.\"\"\"\n    if not rows:\n        return None\n    offsets, lats, lons, elevs = gps_info\n    start_str = rows[0][\"ts_str\"]\n    end_str = rows[-1][\"ts_str\"]\n\n    # 1. GPS position vs. stations.csv\n    if lats and lons:\n        med_lat = statistics.median(lats)\n        med_lon = statistics.median(lons)\n        dist_km = haversine_km(meta[\"lat\"], meta[\"lon\"], med_lat, med_lon)\n        med_elev = statistics.median(elevs) if elevs else meta[\"elev\"]\n        elev_diff = abs(med_elev - meta[\"elev\"])\n        if dist_km > 0.5 or elev_diff > 30.0:\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"metadata\",\n                \"start_utc\": start_str,\n                \"end_utc\": end_str,\n                \"issue\": \"Station coordinates mismatch GPS\",\n                \"action\": \"correct\",\n                \"note\": (\n                    f\"Replace stations.csv coordinates ({meta['lat']:.4f}, {meta['lon']:.4f}, {meta['elev']:.0f}m) \"\n                    f\"with GPS median ({med_lat:.4f}, {med_lon:.4f}, {med_elev:.0f}m), which differs by {dist_km:.1f} km.\"\n                ),\n            })\n\n    # 2. Clock offset / jump via GPS NMEA\n    clock_shift_info = None\n    interval = timedelta(minutes=meta[\"interval\"])\n    clock_jump_gap_idx = None\n    if offsets:\n        bad_idx = [i for i, (_, _, d) in enumerate(offsets) if abs(d) > 300]\n        if bad_idx:\n            first_bad = bad_idx[0]\n            med_offset_sec = statistics.median(offsets[i][2] for i in bad_idx)\n            shift_hours = -med_offset_sec / 3600.0\n            jump_row_idx = None\n            jump_csv_dt = offsets[first_bad][0].replace(second=0, microsecond=0)\n            # Backward timestamp step (e.g., -6h jump creating overlapping rows)\n            for k in range(1, len(rows)):\n                if rows[k][\"dt\"] <= rows[k - 1][\"dt\"]:\n                    if abs((rows[k][\"dt\"] - offsets[first_bad][0]).total_seconds()) < 7200:\n                        jump_row_idx = k\n                        jump_csv_dt = rows[k][\"dt\"]\n                        break\n            # Forward timestamp step (e.g., +6h jump creating a forward gap)\n            if jump_row_idx is None:\n                for k in range(1, len(rows)):\n                    if rows[k][\"dt\"] - rows[k - 1][\"dt\"] > interval * 2:\n                        if abs((rows[k][\"dt\"] - offsets[first_bad][0]).total_seconds()) < 7200:\n                            jump_row_idx = k\n                            jump_csv_dt = rows[k][\"dt\"]\n                            clock_jump_gap_idx = k\n                            break\n            # Fallback: first row near first bad GPS fix\n            if jump_row_idx is None:\n                for k, r in enumerate(rows):\n                    if r[\"dt\"] >= offsets[first_bad][0] - timedelta(minutes=60):\n                        jump_row_idx = k\n                        jump_csv_dt = r[\"dt\"]\n                        break\n            end_csv_dt = rows[-1][\"dt\"]\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"all\",\n                \"start_utc\": fmt_dt(jump_csv_dt),\n                \"end_utc\": fmt_dt(end_csv_dt),\n                \"issue\": f\"Logger clock shifted by {med_offset_sec/3600:+.1f}h\",\n                \"action\": \"correct\",\n                \"note\": (\n                    f\"Add {shift_hours:+.1f} hours to all timestamps from post-reboot row #{jump_row_idx} \"\n                    f\"({fmt_dt(jump_csv_dt)}) onward, as GPS $GPRMC shows logger clock offset jumped to {med_offset_sec/3600:+.1f}h.\"\n                ),\n            })\n            clock_shift_info = (jump_row_idx, med_offset_sec)\n\n    # 3. Exact duplicate blocks & missing telemetry gaps\n    seen = {}\n    dup_dts = []\n    for r in rows:\n        ts = r[\"ts_str\"]\n        if ts in seen:\n            prev = seen[ts]\n            if all(r[c] == prev[c] for c in CHANNELS):\n                dup_dts.append(r[\"dt\"])\n        else:\n            seen[ts] = r\n\n    if dup_dts:\n        flags.append({\n            \"station_id\": sid,\n            \"channel\": \"all\",\n            \"start_utc\": fmt_dt(min(dup_dts)),\n            \"end_utc\": fmt_dt(max(dup_dts)),\n            \"issue\": \"Duplicate day rows appended\",\n            \"action\": \"exclude\",\n            \"note\": (\n                f\"Remove {len(dup_dts)} exact duplicate rows ({fmt_dt(min(dup_dts))} to {fmt_dt(max(dup_dts))}) \"\n                f\"appended out of order at the end of the file.\"\n            ),\n        })\n\n    for k in range(1, len(rows)):\n        if k == clock_jump_gap_idx:\n            continue\n        diff = rows[k][\"dt\"] - rows[k - 1][\"dt\"]\n        if diff > interval * 2:\n            gap_start = rows[k - 1][\"dt\"] + interval\n            gap_end = rows[k][\"dt\"] - interval\n            hours = (diff - interval).total_seconds() / 3600.0\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"all\",\n                \"start_utc\": fmt_dt(gap_start),\n                \"end_utc\": fmt_dt(gap_end),\n                \"issue\": \"Missing telemetry gap\",\n                \"action\": \"exclude\",\n                \"note\": (\n                    f\"No records logged for {hours:.1f} hours between {rows[k-1]['ts_str']} and \"\n                    f\"{rows[k]['ts_str']}.\"\n                ),\n            })\n\n    return clock_shift_info\n\n\ndef build_clean_series(data: dict, clock_shifts: dict) -> dict:\n    \"\"\"Build per-station timestamp-indexed dicts with clock shifts corrected and duplicates removed.\"\"\"\n    clean = {}\n    for sid, rows in data.items():\n        if not rows:\n            continue\n        shift_info = clock_shifts.get(sid)\n        jump_idx = shift_info[0] if shift_info else None\n        offset_sec = shift_info[1] if shift_info else 0.0\n        by_dt = {}\n        for k, r in enumerate(rows):\n            if k > 0 and r[\"dt\"] <= rows[k - 1][\"dt\"]:\n                if jump_idx is None or k != jump_idx:\n                    if jump_idx is None or k < jump_idx:\n                        continue\n            dt = r[\"dt\"]\n            if jump_idx is not None and k >= jump_idx:\n                dt = dt - timedelta(seconds=round(offset_sec))\n            if dt not in by_dt:\n                rec = dict(r)\n                rec[\"dt\"] = dt\n                rec[\"ts_str\"] = fmt_dt(dt)\n                by_dt[dt] = rec\n        clean[sid] = by_dt\n    return clean\n\n\ndef check_single_station_channels(sid: str, rows: list, interval_min: int, flags: list):\n    \"\"\"Run single-station range, spike, flatline, wind-vane, and saturation checks.\"\"\"\n    if not rows:\n        return\n    max_step_sec = interval_min * 60\n    steps_per_hour = 60.0 / interval_min\n    flagged_spikes = set()\n\n    # 1. Sentinel / physical range checks\n    for r in rows:\n        t = r[\"temp_c\"]\n        if t is not None and (t <= -35.0 or t >= 45.0):\n            flagged_spikes.add((r[\"dt\"], \"temp_c\"))\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"temp_c\",\n                \"start_utc\": fmt_dt(r[\"dt\"]),\n                \"end_utc\": fmt_dt(r[\"dt\"]),\n                \"issue\": \"Temperature sensor sentinel spike\",\n                \"action\": \"exclude\",\n                \"note\": f\"Single-sample out-of-range reading of {t:.1f} C (typical I2C/sensor fault sentinel).\",\n            })\n        wd = r[\"wind_dir_deg\"]\n        if wd is not None and (wd < 0.0 or wd > 360.0):\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"wind_dir_deg\",\n                \"start_utc\": fmt_dt(r[\"dt\"]),\n                \"end_utc\": fmt_dt(r[\"dt\"]),\n                \"issue\": \"Wind direction out of range\",\n                \"action\": \"exclude\",\n                \"note\": f\"Wind direction reading of {wd:.1f} deg is outside [0, 360].\",\n            })\n        rn = r[\"rain_mm\"]\n        if rn is not None and rn < 0.0:\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"rain_mm\",\n                \"start_utc\": fmt_dt(r[\"dt\"]),\n                \"end_utc\": fmt_dt(r[\"dt\"]),\n                \"issue\": \"Negative rainfall reading\",\n                \"action\": \"exclude\",\n                \"note\": f\"Recorded impossible negative rainfall of {rn:.1f} mm.\",\n            })\n\n    # 2. Contextual 1-sample spike detector\n    for ch, thresh in [(\"temp_c\", 12.0), (\"pressure_hpa\", 8.0), (\"rh_pct\", 50.0)]:\n        for i in range(1, len(rows) - 1):\n            v0, v1, v2 = rows[i - 1][ch], rows[i][ch], rows[i + 1][ch]\n            if v0 is None or v1 is None or v2 is None:\n                continue\n            if (rows[i][\"dt\"] - rows[i - 1][\"dt\"]).total_seconds() > max_step_sec:\n                continue\n            if (rows[i + 1][\"dt\"] - rows[i][\"dt\"]).total_seconds() > max_step_sec:\n                continue\n            if abs(v1 - v0) >= thresh and abs(v1 - v2) >= thresh and abs(v2 - v0) < thresh * 0.5:\n                if (rows[i][\"dt\"], ch) not in flagged_spikes:\n                    flagged_spikes.add((rows[i][\"dt\"], ch))\n                    flags.append({\n                        \"station_id\": sid,\n                        \"channel\": ch,\n                        \"start_utc\": rows[i][\"ts_str\"],\n                        \"end_utc\": rows[i][\"ts_str\"],\n                        \"issue\": f\"Isolated {ch} spike\",\n                        \"action\": \"exclude\",\n                        \"note\": f\"Single-sample spike to {v1:.1f} between {v0:.1f} and {v2:.1f}.\",\n                    })\n\n    # 3. Stuck wind vane (constant wind_dir_deg while wind_kmh >= 5.0 for >= 4 hours)\n    min_vane_run = max(4, round(4 * steps_per_hour))\n    vane_start = 0\n    for i in range(1, len(rows) + 1):\n        same_vane = (\n            i < len(rows)\n            and rows[i][\"wind_dir_deg\"] is not None\n            and rows[i][\"wind_kmh\"] is not None\n            and rows[i][\"wind_kmh\"] >= 5.0\n            and rows[i - 1][\"wind_kmh\"] is not None\n            and rows[i - 1][\"wind_kmh\"] >= 5.0\n            and rows[i][\"wind_dir_deg\"] == rows[i - 1][\"wind_dir_deg\"]\n            and (rows[i][\"dt\"] - rows[i - 1][\"dt\"]).total_seconds() <= max_step_sec\n        )\n        if not same_vane:\n            run_len = i - vane_start\n            if run_len >= min_vane_run:\n                val = rows[vane_start][\"wind_dir_deg\"]\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"wind_dir_deg\",\n                    \"start_utc\": rows[vane_start][\"ts_str\"],\n                    \"end_utc\": rows[i - 1][\"ts_str\"],\n                    \"issue\": \"Stuck wind vane\",\n                    \"action\": \"exclude\",\n                    \"note\": (\n                        f\"Wind direction locked at {val:.0f} deg for {run_len} intervals \"\n                        f\"({run_len / steps_per_hour:.1f} hours) while wind >= 5 km/h.\"\n                    ),\n                })\n            vane_start = i\n\n    # 4. Flatline / stuck sensor check\n    for ch, min_hours in [(\"temp_c\", 4), (\"pressure_hpa\", 4), (\"rh_pct\", 6)]:\n        min_run = max(4, round(min_hours * steps_per_hour))\n        run_start = 0\n        for i in range(1, len(rows) + 1):\n            same = (\n                i < len(rows)\n                and rows[i][ch] is not None\n                and rows[i][ch] == rows[i - 1][ch]\n                and (rows[i][\"dt\"] - rows[i - 1][\"dt\"]).total_seconds() <= max_step_sec\n            )\n            if not same:\n                run_len = i - run_start\n                if run_len >= min_run:\n                    val = rows[run_start][ch]\n                    if not (ch == \"rh_pct\" and val >= 99.0):\n                        flags.append({\n                            \"station_id\": sid,\n                            \"channel\": ch,\n                            \"start_utc\": rows[run_start][\"ts_str\"],\n                            \"end_utc\": rows[i - 1][\"ts_str\"],\n                            \"issue\": f\"Stuck {ch} flatline\",\n                            \"action\": \"exclude\",\n                            \"note\": f\"Value stayed locked at {val} for {run_len} consecutive intervals ({run_len / steps_per_hour:.1f} hours).\",\n                        })\n                run_start = i\n\n    # 5. Relative humidity > 100% / prolonged saturation\n    i = 0\n    while i < len(rows):\n        if rows[i][\"rh_pct\"] is not None and rows[i][\"rh_pct\"] > 100.0:\n            j_start = i\n            while j_start > 0 and rows[j_start - 1][\"rh_pct\"] is not None and rows[j_start - 1][\"rh_pct\"] >= 99.0:\n                j_start -= 1\n            j_end = i\n            while j_end + 1 < len(rows) and rows[j_end + 1][\"rh_pct\"] is not None and rows[j_end + 1][\"rh_pct\"] >= 99.0:\n                j_end += 1\n            max_rh = max(rows[k][\"rh_pct\"] for k in range(j_start, j_end + 1))\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"rh_pct\",\n                \"start_utc\": rows[j_start][\"ts_str\"],\n                \"end_utc\": rows[j_end][\"ts_str\"],\n                \"issue\": \"Humidity sensor saturated above 100%\",\n                \"action\": \"exclude\",\n                \"note\": (\n                    f\"Relative humidity stayed >=99% and reached {max_rh:.1f}% (physically impossible) \"\n                    f\"for {(j_end - j_start + 1) / steps_per_hour:.1f} hours.\"\n                ),\n            })\n            i = j_end + 1\n        else:\n            i += 1\n\n\ndef group_episodes(dt_list: list, max_gap_hours: float = 24.0) -> list:\n    \"\"\"Group timestamps into contiguous episodes separated by <= max_gap_hours.\"\"\"\n    if not dt_list:\n        return []\n    eps = [[dt_list[0]]]\n    for dt in dt_list[1:]:\n        if (dt - eps[-1][-1]).total_seconds() <= max_gap_hours * 3600:\n            eps[-1].append(dt)\n        else:\n            eps.append([dt])\n    return eps\n\n\ndef check_cross_station(clean: dict, flags: list):\n    \"\"\"Cross-station checks for step offsets, scaling shifts, shield bias, rain clogs, GHI faults, and real extremes.\"\"\"\n    sids = sorted(clean.keys())\n    if len(sids) < 3:\n        return\n\n    p_base = {}\n    t_base = {}\n    for s in sids:\n        all_s = sorted(clean[s].keys())\n        dts_s = all_s[:min(1008, max(144, len(all_s) // 4))]\n        p_vals = [clean[s][dt][\"pressure_hpa\"] for dt in dts_s if clean[s][dt][\"pressure_hpa\"] is not None]\n        t_vals = [clean[s][dt][\"temp_c\"] for dt in dts_s if clean[s][dt][\"temp_c\"] is not None and -35 < clean[s][dt][\"temp_c\"] < 45]\n        p_base[s] = statistics.median(p_vals) if p_vals else 0.0\n        t_base[s] = statistics.median(t_vals) if t_vals else 0.0\n\n    def other_median(target_sid, dt, ch, base=None):\n        vals = []\n        for s in sids:\n            if s == target_sid or dt not in clean[s]:\n                continue\n            v = clean[s][dt][ch]\n            if v is None:\n                continue\n            if ch == \"temp_c\" and (v <= -35 or v >= 45):\n                continue\n            vals.append(v - base[s] if base else v)\n        if len(vals) < 2:\n            return None\n        return statistics.median(vals)\n\n    # 1. Pressure step-change check (elevation-debiased)\n    for sid in sids:\n        diffs = []\n        dts = sorted(clean[sid].keys())\n        for dt in dts:\n            p = clean[sid][dt][\"pressure_hpa\"]\n            med = other_median(sid, dt, \"pressure_hpa\", p_base)\n            if p is not None and med is not None:\n                diffs.append((dt, (p - p_base[sid]) - med))\n        best_idx = None\n        best_local_jump = 0.0\n        for i in range(6, len(diffs) - 6):\n            local_before = statistics.median(x[1] for x in diffs[i - 6 : i])\n            local_after = statistics.median(x[1] for x in diffs[i : i + 6])\n            lj = abs(local_after - local_before)\n            if lj > 4.0 and lj > best_local_jump:\n                best_local_jump = lj\n                best_idx = i\n        if best_idx is not None:\n            exact_i = max(\n                range(max(1, best_idx - 6), min(len(diffs), best_idx + 6)),\n                key=lambda k: abs(diffs[k][1] - diffs[k - 1][1]),\n            )\n            pre_med = statistics.median(x[1] for x in diffs[:exact_i])\n            post_med = statistics.median(x[1] for x in diffs[exact_i:])\n            step = post_med - pre_med\n            if abs(step) >= 3.5:\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"pressure_hpa\",\n                    \"start_utc\": fmt_dt(diffs[exact_i][0]),\n                    \"end_utc\": fmt_dt(diffs[-1][0]),\n                    \"issue\": \"Uncalibrated barometer step offset\",\n                    \"action\": \"correct\",\n                    \"note\": (\n                        f\"Subtract {step:+.1f} hPa from {fmt_dt(diffs[exact_i][0])} onward; \"\n                        f\"elevation-adjusted pressure jumped by {step:+.1f} hPa relative to the network.\"\n                    ),\n                })\n\n    # 2. Wind speed scaling shift check\n    for sid in sids:\n        dts = sorted(clean[sid].keys())\n        ratios = []\n        for dt in dts:\n            w_s = clean[sid][dt][\"wind_kmh\"]\n            med = other_median(sid, dt, \"wind_kmh\")\n            if w_s is not None and med is not None and med >= 3.0:\n                ratios.append((dt, w_s, med))\n        win = 144\n        best_i = None\n        best_fc = 1.0\n        for i in range(win, len(ratios) - win, 6):\n            r1 = sum(x[1] for x in ratios[i - win : i]) / max(1e-6, sum(x[2] for x in ratios[i - win : i]))\n            r2 = sum(x[1] for x in ratios[i : i + win]) / max(1e-6, sum(x[2] for x in ratios[i : i + win]))\n            fc = max(r1 / r2, r2 / r1) if r1 > 0 and r2 > 0 else 1.0\n            if fc >= 2.2 and fc > best_fc:\n                best_fc = fc\n                best_i = i\n        if best_i is not None:\n            lo = max(6, best_i - 144)\n            hi = min(len(ratios) - 6, best_i + 144)\n            exact_dt = ratios[best_i][0]\n            best_local = 1.0\n            for k in range(lo, hi):\n                a = sum(x[1] for x in ratios[k - 6 : k]) / max(1e-6, sum(x[2] for x in ratios[k - 6 : k]))\n                b = sum(x[1] for x in ratios[k : k + 6]) / max(1e-6, sum(x[2] for x in ratios[k : k + 6]))\n                fc = max(a / b, b / a) if a > 0 and b > 0 else 1.0\n                if fc > best_local:\n                    best_local = fc\n                    exact_dt = ratios[k][0]\n            pre_r = sum(x[1] for x in ratios if x[0] < exact_dt) / max(1e-6, sum(x[2] for x in ratios if x[0] < exact_dt))\n            post_r = sum(x[1] for x in ratios if x[0] >= exact_dt) / max(1e-6, sum(x[2] for x in ratios if x[0] >= exact_dt))\n            if post_r > 0 and pre_r > 0 and max(pre_r / post_r, post_r / pre_r) >= 2.0:\n                scale = pre_r / post_r\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"wind_kmh\",\n                    \"start_utc\": fmt_dt(exact_dt),\n                    \"end_utc\": fmt_dt(dts[-1]),\n                    \"issue\": \"Anemometer calibration factor shift\",\n                    \"action\": \"correct\",\n                    \"note\": (\n                        f\"Multiply wind_kmh by {scale:.2f} from {fmt_dt(exact_dt)} onward; \"\n                        f\"station-to-network wind ratio dropped from {pre_r:.2f} to {post_r:.2f}.\"\n                    ),\n                })\n\n    # 3. Daytime-only temperature bias (radiation shield fault)\n    for sid in sids:\n        dts = sorted(clean[sid].keys())\n        daily_day = defaultdict(list)\n        daily_night = defaultdict(list)\n        for dt in dts:\n            r = clean[sid][dt]\n            t = r[\"temp_c\"]\n            med = other_median(sid, dt, \"temp_c\", t_base)\n            if t is None or med is None or t <= -35 or t >= 45:\n                continue\n            d_str = dt.strftime(\"%Y-%m-%d\")\n            anom = (t - t_base[sid]) - med\n            if r[\"ghi_wm2\"] is not None and r[\"ghi_wm2\"] > 400:\n                daily_day[d_str].append(anom)\n            elif r[\"ghi_wm2\"] is not None and r[\"ghi_wm2\"] < 50:\n                daily_night[d_str].append(anom)\n        days = sorted(set(daily_day) & set(daily_night))\n        day_excess = [(d, statistics.mean(daily_day[d]) - statistics.mean(daily_night[d])) for d in days if len(daily_day[d]) >= 10]\n        if len(day_excess) >= 14:\n            baseline = statistics.median(x[1] for x in day_excess[:7])\n            start_idx = None\n            for k in range(7, len(day_excess) - 7):\n                if day_excess[k][1] > baseline + 1.0 and statistics.mean(x[1] for x in day_excess[k : k + 5]) > baseline + 1.3:\n                    if statistics.mean(x[1] for x in day_excess[k:]) > baseline + 1.8:\n                        start_idx = k\n                        break\n            if start_idx is not None:\n                start_d = day_excess[start_idx][0]\n                m1 = statistics.mean(x[1] for x in day_excess[:start_idx])\n                m2 = statistics.mean(x[1] for x in day_excess[start_idx:])\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"temp_c\",\n                    \"start_utc\": f\"{start_d} 00:00\",\n                    \"end_utc\": fmt_dt(dts[-1]),\n                    \"issue\": \"Daytime radiative heating bias\",\n                    \"action\": \"exclude\",\n                    \"note\": (\n                        f\"Daytime (GHI>400) minus nighttime temperature anomaly vs network rose by \"\n                        f\"{m2 - m1:+.1f} C (from {m1:+.1f} C to {m2:+.1f} C) starting {start_d}.\"\n                    ),\n                })\n\n    # 4. Clogged rain gauge & funnel dump spike\n    for sid in sids:\n        dts = sorted(clean[sid].keys())\n        dump_dts = []\n        for dt in dts:\n            rn = clean[sid][dt][\"rain_mm\"]\n            if rn is not None and rn >= 5.0:\n                others_max = max(\n                    (clean[s][dt][\"rain_mm\"] for s in sids if s != sid and dt in clean[s] and clean[s][dt][\"rain_mm\"] is not None),\n                    default=0.0,\n                )\n                if others_max < 2.0:\n                    dump_dts.append((dt, rn))\n        if dump_dts:\n            for ep in group_episodes([x[0] for x in dump_dts], max_gap_hours=1):\n                tot = sum(clean[sid][t][\"rain_mm\"] for t in ep)\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"rain_mm\",\n                    \"start_utc\": fmt_dt(ep[0]),\n                    \"end_utc\": fmt_dt(ep[-1]),\n                    \"issue\": \"Clogged funnel dump spike\",\n                    \"action\": \"exclude\",\n                    \"note\": f\"Recorded {tot:.1f} mm in {len(ep) * 10} min while all other stations recorded <2.0 mm/interval.\",\n                })\n\n        zero_start = None\n        for idx, dt in enumerate(dts):\n            rn = clean[sid][dt][\"rain_mm\"]\n            if rn == 0.0 and zero_start is None:\n                zero_start = dt\n            elif (rn is not None and rn > 0.0) or idx == len(dts) - 1:\n                if zero_start is not None:\n                    zero_end = dts[idx - 1] if rn and rn > 0 else dt\n                    if (zero_end - zero_start).total_seconds() >= 3 * 86400:\n                        other_totals = []\n                        for s in sids:\n                            if s == sid:\n                                continue\n                            tot_s = sum(\n                                clean[s][t][\"rain_mm\"]\n                                for t in clean[s]\n                                if zero_start <= t <= zero_end and clean[s][t][\"rain_mm\"] is not None\n                            )\n                            other_totals.append(tot_s)\n                        if sum(1 for x in other_totals if x >= 10.0) >= len(other_totals) / 2:\n                            med_other = statistics.median(other_totals)\n                            flags.append({\n                                \"station_id\": sid,\n                                \"channel\": \"rain_mm\",\n                                \"start_utc\": fmt_dt(zero_start),\n                                \"end_utc\": fmt_dt(zero_end),\n                                \"issue\": \"Clogged rain gauge zero-rain period\",\n                                \"action\": \"exclude\",\n                                \"note\": (\n                                    f\"Recorded 0.0 mm over {(zero_end - zero_start).total_seconds() / 86400:.1f} days \"\n                                    f\"while other stations recorded a median of {med_other:.1f} mm.\"\n                                ),\n                            })\n                    zero_start = None\n\n    # 5. Extreme-but-real (keep) weather events\n    for sid in sids:\n        dts = sorted(clean[sid].keys())\n        cold = [dt for dt in dts if clean[sid][dt][\"temp_c\"] is not None and -35 < clean[sid][dt][\"temp_c\"] <= -15.0]\n        for ep in group_episodes(cold):\n            if len(ep) >= 3:\n                mn = min(clean[sid][dt][\"temp_c\"] for dt in ep)\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"temp_c\",\n                    \"start_utc\": fmt_dt(ep[0]),\n                    \"end_utc\": fmt_dt(ep[-1]),\n                    \"issue\": \"Extreme cold snap verified real\",\n                    \"action\": \"keep\",\n                    \"note\": (\n                        f\"Temperature reached {mn:.1f} C with smooth diurnal variation, consistent with high station elevation \"\n                        f\"and concurrent cooling across the network.\"\n                    ),\n                })\n        hi_w = [dt for dt in dts if clean[sid][dt][\"wind_kmh\"] is not None and clean[sid][dt][\"wind_kmh\"] >= 55.0]\n        for ep in group_episodes(hi_w):\n            mx = max(clean[sid][dt][\"wind_kmh\"] for dt in ep)\n            flags.append({\n                \"station_id\": sid,\n                \"channel\": \"wind_kmh\",\n                \"start_utc\": fmt_dt(ep[0]),\n                \"end_utc\": fmt_dt(ep[-1]),\n                \"issue\": \"High wind event verified real\",\n                \"action\": \"keep\",\n                \"note\": (\n                    f\"Peak 10-min wind of {mx:.1f} km/h aligns with elevated winds across neighboring stations during the same storm.\"\n                ),\n            })\n\n    # 6. Cross-station GHI daytime blackout & nighttime offset checks\n    for sid in sids:\n        dts = sorted(clean[sid].keys())\n        dark_dts = []\n        night_lit_dts = []\n        for dt in dts:\n            g = clean[sid][dt][\"ghi_wm2\"]\n            med = other_median(sid, dt, \"ghi_wm2\")\n            if g is None or med is None:\n                continue\n            if g == 0.0 and med >= 300.0:\n                dark_dts.append(dt)\n            elif g >= 20.0 and med == 0.0:\n                night_lit_dts.append(dt)\n        for ep in group_episodes(dark_dts, max_gap_hours=2):\n            if len(ep) >= 6:\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"ghi_wm2\",\n                    \"start_utc\": fmt_dt(ep[0]),\n                    \"end_utc\": fmt_dt(ep[-1]),\n                    \"issue\": \"Daytime GHI sensor blackout\",\n                    \"action\": \"exclude\",\n                    \"note\": f\"Recorded 0 W/m2 for {len(ep)} intervals while neighboring stations averaged >= 300 W/m2.\",\n                })\n        for ep in group_episodes(night_lit_dts, max_gap_hours=2):\n            if len(ep) >= 6:\n                mx = max(clean[sid][dt][\"ghi_wm2\"] for dt in ep)\n                flags.append({\n                    \"station_id\": sid,\n                    \"channel\": \"ghi_wm2\",\n                    \"start_utc\": fmt_dt(ep[0]),\n                    \"end_utc\": fmt_dt(ep[-1]),\n                    \"issue\": \"Nighttime positive GHI offset\",\n                    \"action\": \"exclude\",\n                    \"note\": f\"Recorded up to {mx:.0f} W/m2 during {len(ep)} nighttime intervals when all other stations read 0 W/m2.\",\n                })\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=\"Check Ridgeline weather station data pack.\")\n    parser.add_argument(\"pack_dir\", help=\"Path to the data pack directory\")\n    args = parser.parse_args()\n\n    pack_dir = Path(args.pack_dir)\n    if not pack_dir.is_dir():\n        raise SystemExit(f\"Error: data pack directory not found: {pack_dir}\")\n\n    stations = load_stations(pack_dir)\n    raw_data = {}\n    gps_data = {}\n    flags = []\n    clock_shifts = {}\n\n    for sid in sorted(stations):\n        raw_data[sid] = load_station_csv(pack_dir, sid)\n        gps_data[sid] = load_gps_nmea(pack_dir, sid)\n        shift = check_metadata_and_clock(sid, stations[sid], raw_data[sid], gps_data[sid], flags)\n        if shift is not None:\n            clock_shifts[sid] = shift\n\n    clean = build_clean_series(raw_data, clock_shifts)\n    for sid in sorted(stations):\n        if sid not in clean:\n            continue\n        clean_rows = [clean[sid][dt] for dt in sorted(clean[sid])]\n        check_single_station_channels(sid, clean_rows, stations[sid][\"interval\"], flags)\n\n    check_cross_station(clean, flags)\n    flags.sort(key=lambda f: (f[\"station_id\"], f[\"start_utc\"], f[\"channel\"]))\n\n    out_path = Path.cwd() / \"flags.csv\"\n    fieldnames = [\"station_id\", \"channel\", \"start_utc\", \"end_utc\", \"issue\", \"action\", \"note\"]\n    with open(out_path, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        writer = csv.DictWriter(f, fieldnames=fieldnames)\n        writer.writeheader()\n        writer.writerows(flags)\n\n    print(f\"Wrote {len(flags)} flags to {out_path}\")\n\n\nif __name__ == \"__main__\":\n    main()\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\checker.py"
+    }
+  }
+]
+```
+
+## Step 193 — GENERIC (MODEL) `2026-11-29T15:01:02Z`
+
+Created At: 2026-11-29T20:31:02+05:30
+Completed At: 2026-11-29T20:31:43+05:30
+Created At: 2026-11-29T20:31:02+05:30
+Completed At: 2026-11-29T20:31:43+05:30
+Created file.
+
+## Step 194 — GENERIC (MODEL) `2026-11-29T15:01:02Z`
+
+Created At: 2026-11-29T20:31:02+05:30
+Completed At: 2026-11-29T20:31:45+05:30
+Created At: 2026-11-29T20:31:02+05:30
+Completed At: 2026-11-29T20:31:45+05:30
+Created file.
+
+## Step 195 — GENERIC (MODEL) `2026-11-29T15:01:39Z`
+
+Created At: 2026-11-29T20:31:39+05:30
+Completed At: 2026-11-29T20:31:49+05:30
+Created At: 2026-11-29T20:31:39+05:30
+Completed At: 2026-11-29T20:31:49+05:30
+Created file.
+
+## Step 196 — PLANNER_RESPONSE (MODEL) `2026-11-29T15:01:49Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "#!/usr/bin/env python3\n\"\"\"Unit tests for checker.py using synthetic multi-station data packs.\"\"\"\n\nimport csv\nimport math\nimport subprocess\nimport sys\nimport tempfile\nimport unittest\nfrom datetime import datetime, timedelta\nfrom pathlib import Path\n\nCHECKER_PATH = Path(__file__).resolve().parent.parent / \"checker.py\"\n\n\ndef make_synthetic_pack(root: Path):\n    \"\"\"Create a 4-station, 15-day synthetic data pack with known injected faults.\"\"\"\n    (root / \"data\").mkdir(parents=True)\n    (root / \"gps\").mkdir(parents=True)\n\n    stations = [\n        (\"S01\", \"Alpha\", 40.000, -105.000, 1600),\n        (\"S02\", \"Beta\", 40.100, -105.100, 1600),\n        (\"S03\", \"Gamma\", 39.900, -105.200, 1600),\n        (\"S04\", \"Delta\", 40.250, -105.050, 1600),\n    ]\n    with open(root / \"stations.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        w = csv.writer(f)\n        w.writerow([\"station_id\", \"name\", \"lat\", \"lon\", \"elevation_m\", \"installed\", \"logger_interval_min\"])\n        for sid, name, lat, lon, elev in stations:\n            written_lat = 39.500 if sid == \"S04\" else lat\n            w.writerow([sid, name, written_lat, lon, elev, \"2024-01-01\", 10])\n\n    start = datetime(2025, 3, 1, 0, 0)\n    n_steps = 15 * 144\n\n    for sid, _, lat, lon, elev in stations:\n        csv_rows = []\n        gps_lines = []\n        for i in range(n_steps):\n            dt = start + timedelta(minutes=10 * i)\n            hour = dt.hour + dt.minute / 60.0\n            temp = 5.0 + 8.0 * math.sin((hour - 13.0) * math.pi / 12.0)\n            rh = 50.0 - 15.0 * math.sin((hour - 13.0) * math.pi / 12.0)\n            pres = 835.0 + 3.0 * math.sin(i / 200.0)\n            wind = 10.0 + 2.0 * math.sin(i / 50.0)\n            wdir = (180 + (i * 7) % 90) % 360\n            rain = 0.0\n            ghi = max(0.0, 800.0 * math.sin((hour - 13.0) * math.pi / 12.0))\n\n            if sid == \"S01\":\n                if 300 <= i < 330:\n                    wdir = 225  # Stuck wind vane for 5 hours\n                if i == 500:\n                    pres += 12.0  # Contextual 1-sample pressure spike\n            elif sid == \"S02\":\n                if i >= 6 * 144:\n                    pres += 7.0  # Barometer step offset\n                if 4 * 144 + 90 <= i < 4 * 144 + 102:\n                    ghi = 0.0  # Daytime GHI blackout\n            elif sid == \"S03\":\n                if 200 <= i < 236:\n                    temp = 4.2  # Stuck temp flatline\n                if i == 700:\n                    temp = -40.0  # Sentinel spike\n\n            ts_out = dt - timedelta(hours=6) if (sid == \"S04\" and i >= 8 * 144) else dt\n            csv_rows.append([\n                ts_out.strftime(\"%Y-%m-%d %H:%M\"),\n                f\"{temp:.1f}\", f\"{rh:.1f}\", f\"{pres:.1f}\",\n                f\"{wind:.1f}\", f\"{wdir}\", f\"{rain:.1f}\", f\"{ghi:.0f}\",\n            ])\n\n            if i % 6 == 0:\n                lat_d = int(abs(lat))\n                lat_m = (abs(lat) - lat_d) * 60.0\n                lon_d = int(abs(lon))\n                lon_m = (abs(lon) - lon_d) * 60.0\n                gps_lines.append(\n                    f\"{ts_out.strftime('%Y-%m-%d %H:%M:%S')},$GPRMC,{dt.strftime('%H%M%S')}.00,A,\"\n                    f\"{lat_d:02d}{lat_m:07.4f},N,{lon_d:03d}{lon_m:07.4f},W,0.0,0.0,{dt.strftime('%d%m%y')},,,A*00\"\n                )\n\n        with open(root / \"data\" / f\"{sid}.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n            w = csv.writer(f)\n            w.writerow([\"timestamp_utc\", \"temp_c\", \"rh_pct\", \"pressure_hpa\", \"wind_kmh\", \"wind_dir_deg\", \"rain_mm\", \"ghi_wm2\"])\n            w.writerows(csv_rows)\n\n        with open(root / \"gps\" / f\"{sid}.nmea\", \"w\", encoding=\"utf-8\") as f:\n            f.write(\"\\n\".join(gps_lines) + \"\\n\")\n\n\nclass TestChecker(unittest.TestCase):\n    def test_synthetic_pack_faults_and_schema(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            tmp_path = Path(tmp)\n            pack_dir = tmp_path / \"pack\"\n            make_synthetic_pack(pack_dir)\n\n            subprocess.run(\n                [sys.executable, str(CHECKER_PATH), str(pack_dir)],\n                cwd=tmp_path,\n                capture_output=True,\n                text=True,\n                check=True,\n            )\n            flags_file = tmp_path / \"flags.csv\"\n            self.assertTrue(flags_file.exists())\n\n            with open(flags_file, newline=\"\", encoding=\"utf-8\") as f:\n                flags = list(csv.DictReader(f))\n\n            keys = {(fl[\"station_id\"], fl[\"channel\"], fl[\"action\"]) for fl in flags}\n            expected = {\n                (\"S01\", \"wind_dir_deg\", \"exclude\"),\n                (\"S01\", \"pressure_hpa\", \"exclude\"),\n                (\"S02\", \"pressure_hpa\", \"correct\"),\n                (\"S02\", \"ghi_wm2\", \"exclude\"),\n                (\"S03\", \"temp_c\", \"exclude\"),\n                (\"S04\", \"metadata\", \"correct\"),\n                (\"S04\", \"all\", \"correct\"),\n            }\n            for item in expected:\n                self.assertIn(item, keys, f\"Missing expected flag {item} in {keys}\")\n\n            valid_actions = {\"exclude\", \"correct\", \"keep\"}\n            for fl in flags:\n                self.assertIn(fl[\"action\"], valid_actions)\n                datetime.strptime(fl[\"start_utc\"], \"%Y-%m-%d %H:%M\")\n                datetime.strptime(fl[\"end_utc\"], \"%Y-%m-%d %H:%M\")\n                self.assertTrue(len(fl[\"issue\"].strip()) > 0)\n                self.assertTrue(len(fl[\"note\"].strip()) > 0)\n\n    def test_three_station_forward_jump_and_missing_gps(self):\n        with tempfile.TemporaryDirectory() as tmp:\n            tmp_path = Path(tmp)\n            pack_dir = tmp_path / \"pack3\"\n            (pack_dir / \"data\").mkdir(parents=True)\n            (pack_dir / \"gps\").mkdir(parents=True)\n\n            stations = [\n                (\"S01\", \"Alpha\", 40.0, -105.0, 1600),\n                (\"S02\", \"Beta\", 40.1, -105.1, 1600),\n                (\"S03\", \"Gamma\", 39.9, -105.2, 1600),\n            ]\n            with open(pack_dir / \"stations.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n                w = csv.writer(f)\n                w.writerow([\"station_id\", \"name\", \"lat\", \"lon\", \"elevation_m\", \"installed\", \"logger_interval_min\"])\n                for sid, name, lat, lon, elev in stations:\n                    w.writerow([sid, name, lat, lon, elev, \"2024-01-01\", 10])\n\n            start = datetime(2025, 3, 1, 0, 0)\n            for sid, *_ in stations:\n                csv_rows = []\n                gps_lines = []\n                for i in range(10 * 144):\n                    dt = start + timedelta(minutes=10 * i)\n                    hour = dt.hour + dt.minute / 60.0\n                    temp = 5.0 + 7.0 * math.sin((hour - 13.0) * math.pi / 12.0)\n                    rh = 104.0 if (sid == \"S02\" and i == 300) else 50.0\n                    ghi = max(0.0, 750.0 * math.sin((hour - 13.0) * math.pi / 12.0))\n                    ts_out = dt + timedelta(hours=6) if (sid == \"S01\" and i >= 5 * 144) else dt\n                    csv_rows.append([\n                        ts_out.strftime(\"%Y-%m-%d %H:%M\"),\n                        f\"{temp:.1f}\", f\"{rh:.1f}\", \"835.0\",\n                        \"8.0\", str((100 + i * 5) % 360), \"0.0\", f\"{ghi:.0f}\",\n                    ])\n                    if sid != \"S03\" and i % 6 == 0:\n                        gps_lines.append(\n                            f\"{ts_out.strftime('%Y-%m-%d %H:%M:%S')},$GPRMC,{dt.strftime('%H%M%S')}.00,A,\"\n                            f\"4000.0000,N,10500.0000,W,0.0,0.0,{dt.strftime('%d%m%y')},,,A*00\"\n                        )\n                with open(pack_dir / \"data\" / f\"{sid}.csv\", \"w\", newline=\"\", encoding=\"utf-8\") as f:\n                    w = csv.writer(f)\n                    w.writerow([\"timestamp_utc\", \"temp_c\", \"rh_pct\", \"pressure_hpa\", \"wind_kmh\", \"wind_dir_deg\", \"rain_mm\", \"ghi_wm2\"])\n                    w.writerows(csv_rows)\n                if sid != \"S03\":\n                    with open(pack_dir / \"gps\" / f\"{sid}.nmea\", \"w\", encoding=\"utf-8\") as f:\n                        f.write(\"\\n\".join(gps_lines) + \"\\n\")\n\n            subprocess.run(\n                [sys.executable, str(CHECKER_PATH), str(pack_dir)],\n                cwd=tmp_path,\n                capture_output=True,\n                text=True,\n                check=True,\n            )\n            with open(tmp_path / \"flags.csv\", newline=\"\", encoding=\"utf-8\") as f:\n                flags = list(csv.DictReader(f))\n            keys = {(fl[\"station_id\"], fl[\"channel\"], fl[\"action\"]) for fl in flags}\n            self.assertIn((\"S01\", \"all\", \"correct\"), keys)\n            self.assertIn((\"S02\", \"rh_pct\", \"exclude\"), keys)\n            issues = [fl[\"issue\"] for fl in flags if fl[\"station_id\"] == \"S01\"]\n            self.assertNotIn(\"Missing telemetry gap\", issues)\n\n    def test_missing_directory_exits_cleanly(self):\n        res = subprocess.run(\n            [sys.executable, str(CHECKER_PATH), \"nonexistent_pack_dir_xyz\"],\n            capture_output=True,\n            text=True,\n        )\n        self.assertNotEqual(res.returncode, 0)\n        self.assertIn(\"Error:\", res.stderr)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\tests\\test_checker.py"
+    }
+  },
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />\n  <title>Ridgeline Weather Network — Spring Health Report</title>\n  <style>\n    @page {\n      size: A4;\n      margin: 10mm 11mm;\n    }\n    * { box-sizing: border-box; }\n    body {\n      font-family: \"Segoe UI\", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;\n      color: #1f2937;\n      background: #f3f4f6;\n      margin: 0;\n      padding: 14px;\n      line-height: 1.34;\n      font-size: 12px;\n    }\n    .page {\n      max-width: 210mm;\n      margin: 0 auto;\n      background: #ffffff;\n      padding: 16px 20px;\n      border-radius: 6px;\n      box-shadow: 0 2px 10px rgba(0,0,0,0.08);\n    }\n    @media print {\n      body { background: #fff; padding: 0; }\n      .page { box-shadow: none; padding: 0; max-width: none; }\n    }\n    header {\n      display: flex;\n      justify-content: space-between;\n      align-items: flex-end;\n      border-bottom: 2.5px solid #1e3a5f;\n      padding-bottom: 7px;\n      margin-bottom: 10px;\n    }\n    header h1 {\n      margin: 0;\n      font-size: 18px;\n      color: #1e3a5f;\n      letter-spacing: -0.2px;\n    }\n    header .sub {\n      font-size: 11px;\n      color: #4b5563;\n      margin-top: 2px;\n    }\n    header .meta {\n      text-align: right;\n      font-size: 10.5px;\n      color: #4b5563;\n    }\n    .decisions-grid {\n      display: grid;\n      grid-template-columns: 1fr 1fr;\n      gap: 10px;\n      margin-bottom: 11px;\n    }\n    .card {\n      border: 1px solid #d1d5db;\n      border-radius: 6px;\n      padding: 9px 11px;\n      background: #f9fafb;\n    }\n    .card.highlight {\n      border-color: #b45309;\n      background: #fffbeb;\n    }\n    .card h2 {\n      margin: 0 0 4px 0;\n      font-size: 12px;\n      text-transform: uppercase;\n      letter-spacing: 0.4px;\n      color: #1e3a5f;\n    }\n    .card.highlight h2 { color: #92400e; }\n    .card p { margin: 0 0 4px 0; }\n    .card p:last-child { margin-bottom: 0; }\n    .big-call {\n      font-size: 13.5px;\n      font-weight: 700;\n      color: #111827;\n      margin-bottom: 4px;\n    }\n    h3 {\n      margin: 0 0 5px 0;\n      font-size: 12px;\n      color: #1e3a5f;\n      text-transform: uppercase;\n      letter-spacing: 0.4px;\n    }\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      margin-bottom: 10px;\n      font-size: 11px;\n    }\n    th, td {\n      border-bottom: 1px solid #e5e7eb;\n      padding: 5px 6px;\n      text-align: left;\n      vertical-align: top;\n    }\n    th {\n      background: #f1f5f9;\n      color: #1e3a5f;\n      font-weight: 600;\n      font-size: 10.5px;\n      text-transform: uppercase;\n    }\n    .badge {\n      display: inline-block;\n      padding: 2px 6px;\n      border-radius: 4px;\n      font-size: 10px;\n      font-weight: 700;\n      white-space: nowrap;\n    }\n    .b-green { background: #dcfce7; color: #166534; }\n    .b-amber { background: #fef3c7; color: #92400e; }\n    .b-red   { background: #fee2e2; color: #991b1b; }\n    .strip {\n      display: inline-flex;\n      gap: 2px;\n      margin-top: 2px;\n    }\n    .wk {\n      width: 15px;\n      height: 11px;\n      border-radius: 2px;\n      font-size: 8px;\n      line-height: 11px;\n      text-align: center;\n      font-weight: 700;\n      color: #fff;\n    }\n    .w-ok   { background: #16a34a; }\n    .w-fix  { background: #d97706; }\n    .w-bad  { background: #dc2626; }\n    .footer-grid {\n      display: grid;\n      grid-template-columns: 1.2fr 1fr;\n      gap: 10px;\n      font-size: 11px;\n    }\n    .box {\n      border: 1px solid #e5e7eb;\n      border-radius: 6px;\n      padding: 7px 10px;\n    }\n    ul { margin: 3px 0 0 0; padding-left: 15px; }\n    li { margin-bottom: 2px; }\n    .legend { font-size: 10px; color: #6b7280; float: right; font-weight: 400; text-transform: none; }\n  </style>\n</head>\n<body>\n  <div class=\"page\">\n    <header>\n      <div>\n        <h1>Ridgeline Schools Weather Network — Health Report</h1>\n        <div class=\"sub\">Six-week spring review (1 March – 11 April 2025) • Prepared for Monday Coordinator Briefing</div>\n      </div>\n      <div class=\"meta\">\n        <strong>8 Stations</strong> • 10-min logs<br />\n        Sensors, GPS &amp; notes checked\n      </div>\n    </header>\n\n    <div class=\"decisions-grid\">\n      <div class=\"card\">\n        <h2>1. Which data is good for the Spring Summary?</h2>\n        <p class=\"big-call\">All 8 stations contribute with targeted cleanup.</p>\n        <p><strong>Ready as-is:</strong> S01 (100% healthy — extreme cold and wind are real high-altitude weather).</p>\n        <p><strong>Usable after software fixes:</strong> S02 (−6.8 hPa barometer offset from Mar 21), S05 (fix map typo; drop 3.5 days of bad humidity), S06 (+6 h clock shift from Mar 24), S07 (×3.63 wind scale from Mar 26), S08 (remove duplicate Apr 5 rows).</p>\n        <p><strong>Exclude faulty windows:</strong> S03 temperature (80-hr flatline + 4 glitches) and S04 temperature (daytime overheating since mid-March) &amp; rain (clogged Mar 23 – Apr 2).</p>\n      </div>\n\n      <div class=\"card highlight\">\n        <h2>2. Where to send the technician next week?</h2>\n        <p class=\"big-call\">Send them to S04 — Foothills Community Garden.</p>\n        <p><strong>Why S04 first:</strong> It has an ongoing physical fault we <em>cannot</em> repair in software. After the fence/post was painted on Mar 15, daytime temperatures began reading ~2.4 °C too warm in direct sun (likely paint on or blocking the white radiation shield). Its rain funnel also clogged until Apr 2.</p>\n        <p><strong>1-hour checklist:</strong> Inspect/clean or swap the shield louvers first, verify the thermometer against a shaded reference, and fit a mesh guard over the rain funnel.</p>\n      </div>\n    </div>\n\n    <h3>\n      Station-by-Station Summary\n      <span class=\"legend\">Weeks W1–W6: <span style=\"color:#16a34a;font-weight:700;\">■</span> Clean &nbsp; <span style=\"color:#d97706;font-weight:700;\">■</span> Fixable/Partial &nbsp; <span style=\"color:#dc2626;font-weight:700;\">■</span> Exclude Fault</span>\n    </h3>\n    <table>\n      <thead>\n        <tr>\n          <th style=\"width: 18%;\">Station &amp; Weeks</th>\n          <th style=\"width: 13%;\">Status</th>\n          <th style=\"width: 35%;\">What We Found</th>\n          <th style=\"width: 34%;\">Action for Spring Summary</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr>\n          <td><strong>S01</strong> Saddle Ridge\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-ok\">3</span><span class=\"wk w-ok\">4</span><span class=\"wk w-ok\">5</span><span class=\"wk w-ok\">6</span></div>\n          </td>\n          <td><span class=\"badge b-green\">Use All</span></td>\n          <td>Coldest (−18.7 °C) and windiest (60.4 km/h), consistent with its 2,913 m elevation and storms.</td>\n          <td><strong>Keep all data.</strong> Do not trim the cold snaps or high winds — they are real.</td>\n        </tr>\n        <tr>\n          <td><strong>S02</strong> North Mesa\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-fix\">3</span><span class=\"wk w-fix\">4</span><span class=\"wk w-fix\">5</span><span class=\"wk w-fix\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Fix Pressure</span></td>\n          <td>Spare barometer installed Mar 21 17:20 UTC reads +6.8 hPa higher than nearby stations.</td>\n          <td><strong>Subtract 6.8 hPa</strong> from pressure from Mar 21 17:20 onward (or omit post-swap pressure).</td>\n        </tr>\n        <tr>\n          <td><strong>S03</strong> Valley Library\n            <div class=\"strip\"><span class=\"wk w-fix\">1</span><span class=\"wk w-fix\">2</span><span class=\"wk w-bad\">3</span><span class=\"wk w-ok\">4</span><span class=\"wk w-fix\">5</span><span class=\"wk w-fix\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Trim Temp</span></td>\n          <td>Temperature froze at 6.5 °C for 80 hours (Mar 18–21) plus 4 single-reading glitches (−40 / +85 °C).</td>\n          <td><strong>Exclude that flatline &amp; 4 spikes</strong> from temperature. All other sensors are clean.</td>\n        </tr>\n        <tr>\n          <td><strong>S04</strong> Foothills Garden\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-bad\">3</span><span class=\"wk w-bad\">4</span><span class=\"wk w-bad\">5</span><span class=\"wk w-bad\">6</span></div>\n          </td>\n          <td><span class=\"badge b-red\">Visit Needed</span></td>\n          <td>Daytime temp ~2.4 °C warm after Mar 15 painting; rain gauge clogged Mar 23–Apr 2, then dumped 33.4 mm.</td>\n          <td><strong>Exclude temperature</strong> from Mar 19 onward and <strong>exclude rain</strong> Mar 23 – Apr 2 16:30.</td>\n        </tr>\n        <tr>\n          <td><strong>S05</strong> Eastside Rec\n            <div class=\"strip\"><span class=\"wk w-fix\">1</span><span class=\"wk w-bad\">2</span><span class=\"wk w-ok\">3</span><span class=\"wk w-ok\">4</span><span class=\"wk w-ok\">5</span><span class=\"wk w-ok\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Fix Map &amp; RH</span></td>\n          <td>Sheet lists latitude 39.57° instead of GPS 39.754° (20.5 km off). Humidity stuck 99–105% Mar 7–11.</td>\n          <td><strong>Update station latitude</strong> to 39.754° N; <strong>exclude humidity</strong> Mar 7 12:00 – Mar 11 00:00.</td>\n        </tr>\n        <tr>\n          <td><strong>S06</strong> South Hills Fire\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-ok\">3</span><span class=\"wk w-fix\">4</span><span class=\"wk w-fix\">5</span><span class=\"wk w-fix\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Shift Clock</span></td>\n          <td>After Mar 24 battery swap, logger clock reset −6 hours to local time, confirmed by GPS &amp; midday sun.</td>\n          <td><strong>Add +6 hours</strong> to all S06 timestamps from the Mar 24 reboot onward; readings are healthy.</td>\n        </tr>\n        <tr>\n          <td><strong>S07</strong> Riverbend Farm\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-ok\">3</span><span class=\"wk w-fix\">4</span><span class=\"wk w-fix\">5</span><span class=\"wk w-fix\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Scale Wind</span></td>\n          <td>Replacement anemometer fitted Mar 26 15:40 UTC reads ~3.6× lower than the old one vs. neighbors.</td>\n          <td><strong>Multiply wind speed by 3.63</strong> from Mar 26 15:40 onward (or omit post-Mar 26 wind).</td>\n        </tr>\n        <tr>\n          <td><strong>S08</strong> Plains Grange\n            <div class=\"strip\"><span class=\"wk w-ok\">1</span><span class=\"wk w-ok\">2</span><span class=\"wk w-bad\">3</span><span class=\"wk w-ok\">4</span><span class=\"wk w-fix\">5</span><span class=\"wk w-ok\">6</span></div>\n          </td>\n          <td><span class=\"badge b-amber\">Deduplicate</span></td>\n          <td>35.7-hour gap Mar 16–18 (SIM plan ran out). Apr 5 was appended a second time at the end of the file.</td>\n          <td><strong>Delete the duplicate Apr 5 block</strong> at the end; leave the Mar 16–18 gap blank.</td>\n        </tr>\n      </tbody>\n    </table>\n\n    <div class=\"footer-grid\">\n      <div class=\"box\">\n        <h3>Secondary follow-ups (no rush next week)</h3>\n        <ul>\n          <li><strong>S07 (Riverbend Farm):</strong> Second priority — ask the volunteer for the spare anemometer's model number to confirm the calibration factor.</li>\n          <li><strong>S06 &amp; S02:</strong> Reset S06's clock display to UTC and bring a calibration barometer to zero S02 on the next routine visit.</li>\n        </ul>\n      </div>\n      <div class=\"box\">\n        <h3>Key takeaway for the network</h3>\n        <ul>\n          <li><strong>Core sensors are healthy:</strong> No station suffered a total failure; every site has 4–6 clean weeks of data.</li>\n          <li><strong>The notebook paid off:</strong> Nearly every data jump matched a volunteer note (painting, battery swap, funnel cleaning, spare parts).</li>\n        </ul>\n      </div>\n    </div>\n  </div>\n</body>\n</html>\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\report.html"
+    }
+  },
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "# Decisions\n\n## 01 The visit\nSend the technician to **S04 (Foothills Community Garden)**.\n\nFirst thing they should check is the passive radiation shield on the post the garden committee painted on March 15. Look at the louvers and plates closely: if paint got onto the shield or sealed the airflow gaps, clean or swap the shield plates, then verify the temperature probe is centered inside and compare it against a shaded handheld thermometer. With the remaining time, check the rain-gauge funnel (cleaned on April 2) to make sure no debris is left around the tipping bucket, pour a small known volume of water to verify 0.2 mm tips register, and put a coarse mesh screen over the funnel.\n\nI picked S04 over the second-best option, **S07 (Riverbend Farm)**, because S07's anemometer issue is a clean scaling mismatch (`×3.63` after the March 26 swap) that we can patch in software for the spring summary. S04's daytime warm bias (`+2.4 °C` when `GHI > 400 W/m²`) depends on sun angle, cloud cover, and wind speed, so it cannot be reliably corrected in software and is actively spoiling current temperature readings.\n\n## 02 Your least certain call\nThe call I am least sure about in `flags.csv` is marking S07's post-March 26 `wind_kmh` as `correct` (`×3.63`) instead of `exclude`.\n\nThe case for `correct` is that across 16 days after the swap, S07 tracks nearby stations smoothly and the station-to-network wind ratio drops cleanly from `1.03` to `0.28`, which looks like a simple pulse-per-revolution mismatch from plugging in a different-brand anemometer. The case for `exclude` is that a different-brand cup anemometer also has its own mechanical starting threshold and friction curve—at low wind speeds (`< 3 km/h`), the new cups may sit at `0.0` while the old ones turned, so a single linear multiplier won't fix calm-wind counts.\n\nOne piece of information would settle it: the model number or datasheet of the spare anemometer (its calibration slope in `km/h per Hz` and starting threshold).\n\n## 03 Where the AI was wrong\n1. **Comparing raw station pressure across elevations.** In the first version of `checker.py`, the barometer check subtracted the raw network median (`p - other_median(sid, dt, \"pressure_hpa\")`) without removing each station's elevation offset or requiring a sharp local step:\n   > *\"S01,pressure_hpa,2025-03-02 15:00,...,Subtract -0.3 hPa...\"*\n   > *\"S02,pressure_hpa,2025-03-18 01:40,...,Subtract +6.5 hPa...\"*\n   I spotted it right away when healthy stations showed `-0.2` and `-0.3 hPa` \"step offsets\" and S02's real March 21 jump was misdated to March 18 (when S08's data gap shifted the network median). Subtracting each station's baseline first and requiring a `> 4.0 hPa` 1-hour jump fixed it.\n\n2. **Matching the wrong side of S06's clock jump.** To find the post-reboot row in `S06.csv`, the generated code compared the *pre-reboot* UTC row (`16:00`) against the *shifted* GPS timestamp (`11:00` MDT) within a 2-hour window:\n   > *\"if abs((rows[k - 1][\"dt\"] - offsets[first_bad][0]).total_seconds()) < 7200:\"*\n   Because `16:00` and `11:00` are 5 hours apart, `jump_row_idx` stayed `None`, S06 was never shifted `+6h`, and the checker falsely flagged S06 for a `+15.5 °C` daytime heating bias. Matching `rows[k][\"dt\"]` (the post-reboot `10:10` row, 50 minutes from `11:00`) fixed both.\n\n## 04 Next year\nIf this runs unattended on 500 stations, I would **change** the cross-station reference from an all-network median to the 5 nearest neighbors within ~30 km and ±300 m elevation, and process data in daily streaming batches instead of loading everything into memory. I would **drop** automatic `correct` multipliers/offsets for uncalibrated hardware swaps (like S02's `-6.8 hPa` or S07's `×3.63`), because silent auto-fixes hide broken hardware and break if a neighbor drifts. And I would **refuse to automate** root-cause diagnosis (why a sensor drifted), overwriting `stations.csv` metadata, or permanently discarding extreme weather (`keep` vs. `exclude`) without a human review queue.\n\n## 05 By hand\nS04 is at longitude **105.146° W**. Since the Earth turns `360° / 24 h = 15°/hour` (4 minutes per degree):\n- Mean solar noon delay from Greenwich (`0°`): `105.146° / 15°/h = 7.0097 h` ≈ **7 hours 1 minute** after `12:00 UTC` = **19:01 UTC**.\n- On 20 March (vernal equinox), the Equation of Time is roughly **−7.5 minutes** (apparent solar noon is ~7.5 minutes *later* than mean solar noon).\n- So the sun is highest at S04 at roughly **19:08 UTC** (around `19:05–19:10 UTC`).\n\nThis is useful here because clear-sky `ghi_wm2` peaks at apparent solar noon—checking when peak irradiance happens lets us catch logger clock shifts (like S06 jumping to `13:00 UTC`) directly from the weather data, even without GPS logs.\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\DECISIONS.md"
+    }
+  },
+  {
+    "name": "write_file",
+    "args": {
+      "Content": "Harsh Chandak\n[your.email@example.com]\n[Unlisted YouTube / Google Drive 3-minute video link]\nRun: python checker.py <path_to_data_pack>\n\n# Ridgeline Weather Network — Data Quality Checker\n\nZero-dependency Python 3 checker that inspects a station data pack (`stations.csv`, `data/Sxx.csv`, `gps/Sxx.nmea`) and writes `flags.csv` into the current working directory.\n\n## How to run\n\n```bash\npython checker.py \"ridgeline_data_pack (2)\"\n```\n\nOutput is written to `./flags.csv` with columns:\n`station_id, channel, start_utc, end_utc, issue, action, note`.\n\n## Dependencies\n\n- Python 3.10+ standard library only (see `requirements.txt`). No third-party packages required.\n\n## What each check does\n\n1. **Metadata vs. GPS (`metadata`):** Compares `stations.csv` coordinates and elevation against median valid (`A`) `$GPRMC`/`$GPGGA` fixes; flags mismatches > 0.5 km or > 30 m (`correct`).\n2. **Logger Clock vs. GPS (`all`):** Compares logger timestamps against `$GPRMC` UTC time to detect sustained forward or backward clock jumps > 5 min (`correct`) and applies the offset before cross-station checks.\n3. **Timestamp Integrity (`all`):** Detects out-of-order exact duplicate blocks (`exclude`) and missing telemetry gaps > 2× logging interval (`exclude`).\n4. **Physical Bounds, Spikes & Flatlines (`temp_c`, `rh_pct`, `pressure_hpa`, `wind_dir_deg`, `rain_mm`):** Flags sentinel spikes (`<= -35 °C` or `>= 45 °C`), contextual single-sample spikes, out-of-range wind directions or negative rain, stuck constant runs (`>= 4 hours`, including stuck wind vanes when wind >= 5 km/h), and relative humidity saturation > 100% (`exclude`).\n5. **Cross-Station Step & Bias Checks (`pressure_hpa`, `wind_kmh`, `temp_c`, `rain_mm`, `ghi_wm2`):**\n   - Elevation-debiased barometer step offsets > 3.5 hPa (`correct`).\n   - Sustained anemometer scaling shifts >= 2× (`correct`).\n   - Daytime-only (`GHI > 400`) radiative heating bias > 1.8 °C (`exclude`).\n   - Multi-day zero-rain streaks during network storms and isolated funnel-dump spikes (`exclude`).\n   - Daytime GHI sensor blackouts and nighttime positive GHI offsets (`exclude`).\n6. **Extreme-but-Real Verification (`keep`):** Flags genuine alpine cold snaps (`<= -15 °C`) and regional high-wind events (`>= 55 km/h`) as `keep` so they are not mistaken for sensor faults.\n\n## Assumptions & Limitations\n\n- Assumes stations share a broadly similar synoptic weather regime across the network (requires at least 3 stations for cross-station median checks).\n- Assumes the first baseline window (`144–1,008` samples) is representative when debiasing station pressure and temperature offsets.\n- Did not implement automated detection of constant 180° wind-vane mounting offsets or gradual linear clock drift without a reboot jump.\n\n## Tests\n\nRun the synthetic-pack unit test suite:\n\n```bash\npython -m unittest discover -s tests -v\n```\n",
+      "Overwrite": true,
+      "Path": "c:\\Users\\harsh\\Downloads\\Aeron Work\\README.md"
+    }
+  }
+]
+```
+
+## Step 197 — GENERIC (MODEL) `2026-11-29T15:02:07Z`
+
+Created At: 2026-11-29T20:32:07+05:30
+Completed At: 2026-11-29T20:32:32+05:30
+Created At: 2026-11-29T20:32:07+05:30
+Completed At: 2026-11-29T20:32:32+05:30
+Created file.
+
+## Step 198 — GENERIC (MODEL) `2026-11-29T15:02:21Z`
+
+Created At: 2026-11-29T20:32:21+05:30
+Completed At: 2026-11-29T20:32:34+05:30
+Created At: 2026-11-29T20:32:21+05:30
+Completed At: 2026-11-29T20:32:34+05:30
+Created file.
+
+## Step 199 — GENERIC (MODEL) `2026-11-29T15:02:26Z`
+
+Created At: 2026-11-29T20:32:26+05:30
+Completed At: 2026-11-29T20:32:37+05:30
+Created At: 2026-11-29T20:32:26+05:30
+Completed At: 2026-11-29T20:32:37+05:30
+Created file.
+
+## Step 200 — GENERIC (MODEL) `2026-11-29T15:02:29Z`
+
+Created At: 2026-11-29T20:32:29+05:30
+Completed At: 2026-11-29T20:32:40+05:30
+Created At: 2026-11-29T20:32:29+05:30
+Completed At: 2026-11-29T20:32:40+05:30
+Created file.
+
+## Step 201 — PLANNER_RESPONSE (MODEL) `2026-11-29T15:02:40Z`
+
+**Tool Calls:**
+```json
+[
+  {
+    "name": "run_command",
+    "args": {
+      "CommandLine": "python -m unittest discover -s tests -v; python checker.py \"ridgeline_data_pack (2)\"; python \"C:\\Users\\harsh\\.gemini\\antigravity\\brain\\03bca8f8-24b6-4357-b019-69c285f3a333\\scratch\\export_logs.py\"",
+      "WaitMsBeforeAsync": 10000,
+      "toolSummary": "Run tests, checker, and export AI logs"
+    }
+  }
+]
+```
+
+## Step 202 — GENERIC (MODEL) `2026-11-29T15:02:47Z`
+
+Created At: 2026-11-29T20:32:47+05:30
+Tool is running as a background task with task id: 03bca8f8-24b6-4357-b019-69c285f3a333/task-202
+Task Description: python -m unittest discover -s tests -v; python checker.py "ridgeline_data_pack (2)"; python "C:\Users\harsh\.gemini\antigravity\brain\03bca8f8-24b6-4357-b019-69c285f3a333\scratch\export_logs.py"
+Task logs are available at: file:///C:/Users/harsh/.gemini/antigravity/brain/03bca8f8-24b6-4357-b019-69c285f3a333/.system_generated/tasks/task-202.log
+Log output:
+test_missing_directory_exits_cleanly (test_checker.TestChecker.test_missing_directory_exits_cleanly) ... ok
+test_synthetic_pack_faults_and_schema (test_checker.TestChecker.test_synthetic_pack_faults_and_schema) ... ok
+test_three_station_forward_jump_and_missing_gps (test_checker.TestChecker.test_three_station_forward_jump_and_missing_gps) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.954s
+
+OK
+
+YOU MUST TAKE ONE OF THE FOLLOWING TWO ACTIONS: A) either proceed to other relevant work (if any) or, B) simply update the user with a short message (that you have launched the command and will wait for it to finish) and end the turn.
+ DO NOTHING ELSE.
+

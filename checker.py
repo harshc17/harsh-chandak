@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
 Ridgeline Weather Network Data Quality Checker.
-Reads a weather station data pack directory and writes flags.csv in the current working directory.
+
+Reads a weather station data pack directory (stations.csv, data/Sxx.csv, gps/Sxx.nmea)
+and writes flags.csv into the current working directory.
 
 Usage:
     python checker.py <path_to_data_pack>
@@ -11,6 +13,7 @@ import argparse
 import csv
 import math
 import statistics
+import sys
 from collections import defaultdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -27,6 +30,7 @@ CHANNELS = [
 
 
 def parse_nmea_latlon(val: str, hemi: str):
+    """Convert NMEA DDMM.MMMM / DDDMM.MMMM coordinate string to decimal degrees."""
     if not val or not hemi:
         return None
     dot = val.find(".")
@@ -44,7 +48,8 @@ def parse_nmea_latlon(val: str, hemi: str):
     return res
 
 
-def haversine_km(lat1, lon1, lat2, lon2):
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in kilometers between two lat/lon coordinates."""
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = math.radians(lat2 - lat1)
@@ -53,38 +58,60 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * r * math.asin(math.sqrt(a))
 
 
-def load_stations(pack_dir: Path):
+def load_stations(pack_dir: Path) -> dict:
+    """Load station metadata from stations.csv."""
+    stations_path = pack_dir / "stations.csv"
+    if not stations_path.exists():
+        raise SystemExit(f"Error: missing required file {stations_path}")
     stations = {}
-    with open(pack_dir / "stations.csv", newline="", encoding="utf-8") as f:
+    with open(stations_path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
-            stations[row["station_id"]] = {
-                "name": row["name"],
-                "lat": float(row["lat"]),
-                "lon": float(row["lon"]),
-                "elev": float(row["elevation_m"]),
-                "interval": int(row["logger_interval_min"]),
-            }
+            try:
+                stations[row["station_id"].strip()] = {
+                    "name": row["name"].strip(),
+                    "lat": float(row["lat"]),
+                    "lon": float(row["lon"]),
+                    "elev": float(row["elevation_m"]),
+                    "interval": int(row["logger_interval_min"]),
+                }
+            except (KeyError, ValueError) as exc:
+                print(f"Warning: skipping malformed station metadata row ({exc})", file=sys.stderr)
+    if not stations:
+        raise SystemExit(f"Error: no valid stations found in {stations_path}")
     return stations
 
 
-def load_station_csv(pack_dir: Path, sid: str):
+def load_station_csv(pack_dir: Path, sid: str) -> list:
+    """Load 10-minute logger observations for a station, gracefully handling missing/malformed values."""
+    csv_path = pack_dir / "data" / f"{sid}.csv"
+    if not csv_path.exists():
+        print(f"Warning: missing data file {csv_path}, skipping station {sid}", file=sys.stderr)
+        return []
     rows = []
-    with open(pack_dir / "data" / f"{sid}.csv", newline="", encoding="utf-8") as f:
+    with open(csv_path, newline="", encoding="utf-8") as f:
         for idx, r in enumerate(csv.DictReader(f)):
-            ts_str = r["timestamp_utc"].strip()
-            dt = datetime.strptime(ts_str, "%Y-%m-%d %H:%M")
+            ts_str = (r.get("timestamp_utc") or "").strip()
+            try:
+                dt = datetime.strptime(ts_str, "%Y-%m-%d %H:%M")
+            except ValueError:
+                print(f"Warning: {sid} row {idx} has invalid timestamp '{ts_str}', skipping", file=sys.stderr)
+                continue
             rec = {"idx": idx, "ts_str": ts_str, "dt": dt}
             for ch in CHANNELS:
-                val = r[ch].strip()
+                val = (r.get(ch) or "").strip()
                 if val == "" or val.lower() in ("na", "nan", "null", "none"):
                     rec[ch] = None
                 else:
-                    rec[ch] = float(val)
+                    try:
+                        rec[ch] = float(val)
+                    except ValueError:
+                        rec[ch] = None
             rows.append(rec)
     return rows
 
 
 def load_gps_nmea(pack_dir: Path, sid: str):
+    """Parse logger-timestamped NMEA $GPRMC and $GPGGA sentences."""
     path = pack_dir / "gps" / f"{sid}.nmea"
     if not path.exists():
         return [], [], [], []
@@ -97,7 +124,7 @@ def load_gps_nmea(pack_dir: Path, sid: str):
                 continue
             log_ts_str, nmea = line.split(",", 1)
             try:
-                log_dt = datetime.strptime(log_ts_str, "%Y-%m-%d %H:%M:%S")
+                log_dt = datetime.strptime(log_ts_str.strip(), "%Y-%m-%d %H:%M:%S")
             except ValueError:
                 continue
             fields = nmea.split("*")[0].split(",")
@@ -130,12 +157,15 @@ def fmt_dt(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%d %H:%M")
 
 
-def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
+def check_metadata_and_clock(sid: str, meta: dict, rows: list, gps_info, flags: list):
+    """Validate station coordinates, GPS clock sync, duplicate blocks, and telemetry gaps."""
+    if not rows:
+        return None
     offsets, lats, lons, elevs = gps_info
     start_str = rows[0]["ts_str"]
     end_str = rows[-1]["ts_str"]
 
-    # 1. GPS position vs stations.csv
+    # 1. GPS position vs. stations.csv
     if lats and lons:
         med_lat = statistics.median(lats)
         med_lon = statistics.median(lons)
@@ -168,14 +198,14 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
             shift_hours = -med_offset_sec / 3600.0
             jump_row_idx = None
             jump_csv_dt = offsets[first_bad][0].replace(second=0, microsecond=0)
-            # Backward timestamp step (e.g. -6h jump)
+            # Backward timestamp step (e.g., -6h jump creating overlapping rows)
             for k in range(1, len(rows)):
                 if rows[k]["dt"] <= rows[k - 1]["dt"]:
                     if abs((rows[k]["dt"] - offsets[first_bad][0]).total_seconds()) < 7200:
                         jump_row_idx = k
                         jump_csv_dt = rows[k]["dt"]
                         break
-            # Forward timestamp step (e.g. +6h jump creates a forward gap)
+            # Forward timestamp step (e.g., +6h jump creating a forward gap)
             if jump_row_idx is None:
                 for k in range(1, len(rows)):
                     if rows[k]["dt"] - rows[k - 1]["dt"] > interval * 2:
@@ -184,7 +214,7 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
                             jump_csv_dt = rows[k]["dt"]
                             clock_jump_gap_idx = k
                             break
-            # Fallback: first row near first_bad GPS timestamp
+            # Fallback: first row near first bad GPS fix
             if jump_row_idx is None:
                 for k, r in enumerate(rows):
                     if r["dt"] >= offsets[first_bad][0] - timedelta(minutes=60):
@@ -206,10 +236,10 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
             })
             clock_shift_info = (jump_row_idx, med_offset_sec)
 
-    # 3. Duplicate blocks & missing gaps in CSV
+    # 3. Exact duplicate blocks & missing telemetry gaps
     seen = {}
     dup_dts = []
-    for k, r in enumerate(rows):
+    for r in rows:
         ts = r["ts_str"]
         if ts in seen:
             prev = seen[ts]
@@ -256,10 +286,12 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
     return clock_shift_info
 
 
-def build_clean_series(data, clock_shifts):
-    """Build per-station timestamp-indexed dicts with clock shift corrected and duplicates removed."""
+def build_clean_series(data: dict, clock_shifts: dict) -> dict:
+    """Build per-station timestamp-indexed dicts with clock shifts corrected and duplicates removed."""
     clean = {}
     for sid, rows in data.items():
+        if not rows:
+            continue
         shift_info = clock_shifts.get(sid)
         jump_idx = shift_info[0] if shift_info else None
         offset_sec = shift_info[1] if shift_info else 0.0
@@ -267,7 +299,6 @@ def build_clean_series(data, clock_shifts):
         for k, r in enumerate(rows):
             if k > 0 and r["dt"] <= rows[k - 1]["dt"]:
                 if jump_idx is None or k != jump_idx:
-                    # Out-of-order duplicate block at end of file
                     if jump_idx is None or k < jump_idx:
                         continue
             dt = r["dt"]
@@ -282,9 +313,15 @@ def build_clean_series(data, clock_shifts):
     return clean
 
 
-def check_single_station_channels(sid, rows, flags):
-    # 1. Sentinel / physical bounds & contextual 1-sample spikes
+def check_single_station_channels(sid: str, rows: list, interval_min: int, flags: list):
+    """Run single-station range, spike, flatline, wind-vane, and saturation checks."""
+    if not rows:
+        return
+    max_step_sec = interval_min * 60
+    steps_per_hour = 60.0 / interval_min
     flagged_spikes = set()
+
+    # 1. Sentinel / physical range checks
     for r in rows:
         t = r["temp_c"]
         if t is not None and (t <= -35.0 or t >= 45.0):
@@ -321,15 +358,15 @@ def check_single_station_channels(sid, rows, flags):
                 "note": f"Recorded impossible negative rainfall of {rn:.1f} mm.",
             })
 
-    # Contextual 1-sample spike detector (jumps >= thresh and immediately reverts)
+    # 2. Contextual 1-sample spike detector
     for ch, thresh in [("temp_c", 12.0), ("pressure_hpa", 8.0), ("rh_pct", 50.0)]:
         for i in range(1, len(rows) - 1):
             v0, v1, v2 = rows[i - 1][ch], rows[i][ch], rows[i + 1][ch]
             if v0 is None or v1 is None or v2 is None:
                 continue
-            if (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() > 600:
+            if (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() > max_step_sec:
                 continue
-            if (rows[i + 1]["dt"] - rows[i]["dt"]).total_seconds() > 600:
+            if (rows[i + 1]["dt"] - rows[i]["dt"]).total_seconds() > max_step_sec:
                 continue
             if abs(v1 - v0) >= thresh and abs(v1 - v2) >= thresh and abs(v2 - v0) < thresh * 0.5:
                 if (rows[i]["dt"], ch) not in flagged_spikes:
@@ -344,7 +381,8 @@ def check_single_station_channels(sid, rows, flags):
                         "note": f"Single-sample spike to {v1:.1f} between {v0:.1f} and {v2:.1f}.",
                     })
 
-    # 1b. Stuck wind vane (constant wind_dir_deg while wind_kmh >= 5.0 for >= 24 intervals)
+    # 3. Stuck wind vane (constant wind_dir_deg while wind_kmh >= 5.0 for >= 4 hours)
+    min_vane_run = max(4, round(4 * steps_per_hour))
     vane_start = 0
     for i in range(1, len(rows) + 1):
         same_vane = (
@@ -355,11 +393,11 @@ def check_single_station_channels(sid, rows, flags):
             and rows[i - 1]["wind_kmh"] is not None
             and rows[i - 1]["wind_kmh"] >= 5.0
             and rows[i]["wind_dir_deg"] == rows[i - 1]["wind_dir_deg"]
-            and (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() <= 600
+            and (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() <= max_step_sec
         )
         if not same_vane:
             run_len = i - vane_start
-            if run_len >= 24:
+            if run_len >= min_vane_run:
                 val = rows[vane_start]["wind_dir_deg"]
                 flags.append({
                     "station_id": sid,
@@ -368,19 +406,23 @@ def check_single_station_channels(sid, rows, flags):
                     "end_utc": rows[i - 1]["ts_str"],
                     "issue": "Stuck wind vane",
                     "action": "exclude",
-                    "note": f"Wind direction locked at {val:.0f} deg for {run_len} intervals ({run_len/6:.1f} hours) while wind >= 5 km/h.",
+                    "note": (
+                        f"Wind direction locked at {val:.0f} deg for {run_len} intervals "
+                        f"({run_len / steps_per_hour:.1f} hours) while wind >= 5 km/h."
+                    ),
                 })
             vane_start = i
 
-    # 2. Flatline / stuck sensor check
-    for ch, min_run in [("temp_c", 24), ("pressure_hpa", 24), ("rh_pct", 36)]:
+    # 4. Flatline / stuck sensor check
+    for ch, min_hours in [("temp_c", 4), ("pressure_hpa", 4), ("rh_pct", 6)]:
+        min_run = max(4, round(min_hours * steps_per_hour))
         run_start = 0
         for i in range(1, len(rows) + 1):
             same = (
                 i < len(rows)
                 and rows[i][ch] is not None
                 and rows[i][ch] == rows[i - 1][ch]
-                and (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() <= 600
+                and (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() <= max_step_sec
             )
             if not same:
                 run_len = i - run_start
@@ -394,11 +436,11 @@ def check_single_station_channels(sid, rows, flags):
                             "end_utc": rows[i - 1]["ts_str"],
                             "issue": f"Stuck {ch} flatline",
                             "action": "exclude",
-                            "note": f"Value stayed locked at {val} for {run_len} consecutive intervals ({run_len/6:.1f} hours).",
+                            "note": f"Value stayed locked at {val} for {run_len} consecutive intervals ({run_len / steps_per_hour:.1f} hours).",
                         })
                 run_start = i
 
-    # 3. RH > 100% / prolonged saturation
+    # 5. Relative humidity > 100% / prolonged saturation
     i = 0
     while i < len(rows):
         if rows[i]["rh_pct"] is not None and rows[i]["rh_pct"] > 100.0:
@@ -416,17 +458,35 @@ def check_single_station_channels(sid, rows, flags):
                 "end_utc": rows[j_end]["ts_str"],
                 "issue": "Humidity sensor saturated above 100%",
                 "action": "exclude",
-                "note": f"Relative humidity stayed >=99% and reached {max_rh:.1f}% (physically impossible) for {(j_end-j_start+1)/6:.1f} hours.",
+                "note": (
+                    f"Relative humidity stayed >=99% and reached {max_rh:.1f}% (physically impossible) "
+                    f"for {(j_end - j_start + 1) / steps_per_hour:.1f} hours."
+                ),
             })
             i = j_end + 1
         else:
             i += 1
 
 
-def check_cross_station(clean, flags):
-    sids = sorted(clean.keys())
+def group_episodes(dt_list: list, max_gap_hours: float = 24.0) -> list:
+    """Group timestamps into contiguous episodes separated by <= max_gap_hours."""
+    if not dt_list:
+        return []
+    eps = [[dt_list[0]]]
+    for dt in dt_list[1:]:
+        if (dt - eps[-1][-1]).total_seconds() <= max_gap_hours * 3600:
+            eps[-1].append(dt)
+        else:
+            eps.append([dt])
+    return eps
 
-    # Elevation-invariant baselines for pressure and temp (first-week median)
+
+def check_cross_station(clean: dict, flags: list):
+    """Cross-station checks for step offsets, scaling shifts, shield bias, rain clogs, GHI faults, and real extremes."""
+    sids = sorted(clean.keys())
+    if len(sids) < 3:
+        return
+
     p_base = {}
     t_base = {}
     for s in sids:
@@ -452,7 +512,7 @@ def check_cross_station(clean, flags):
             return None
         return statistics.median(vals)
 
-    # 1. Pressure step-change check (using elevation-debiased anomalies)
+    # 1. Pressure step-change check (elevation-debiased)
     for sid in sids:
         diffs = []
         dts = sorted(clean[sid].keys())
@@ -525,7 +585,7 @@ def check_cross_station(clean, flags):
                     exact_dt = ratios[k][0]
             pre_r = sum(x[1] for x in ratios if x[0] < exact_dt) / max(1e-6, sum(x[2] for x in ratios if x[0] < exact_dt))
             post_r = sum(x[1] for x in ratios if x[0] >= exact_dt) / max(1e-6, sum(x[2] for x in ratios if x[0] >= exact_dt))
-            if max(pre_r / post_r, post_r / pre_r) >= 2.0:
+            if post_r > 0 and pre_r > 0 and max(pre_r / post_r, post_r / pre_r) >= 2.0:
                 scale = pre_r / post_r
                 flags.append({
                     "station_id": sid,
@@ -561,7 +621,6 @@ def check_cross_station(clean, flags):
         day_excess = [(d, statistics.mean(daily_day[d]) - statistics.mean(daily_night[d])) for d in days if len(daily_day[d]) >= 10]
         if len(day_excess) >= 14:
             baseline = statistics.median(x[1] for x in day_excess[:7])
-            # Find first day where 5-day rolling mean exceeds baseline + 1.3 C and stays elevated for >= 7 days
             start_idx = None
             for k in range(7, len(day_excess) - 7):
                 if day_excess[k][1] > baseline + 1.0 and statistics.mean(x[1] for x in day_excess[k : k + 5]) > baseline + 1.3:
@@ -585,7 +644,7 @@ def check_cross_station(clean, flags):
                     ),
                 })
 
-    # 4. Clogged rain gauge (dry during network storms) & funnel dump spike
+    # 4. Clogged rain gauge & funnel dump spike
     for sid in sids:
         dts = sorted(clean[sid].keys())
         dump_dts = []
@@ -599,17 +658,17 @@ def check_cross_station(clean, flags):
                 if others_max < 2.0:
                     dump_dts.append((dt, rn))
         if dump_dts:
-            s_dt, e_dt = dump_dts[0][0], dump_dts[-1][0]
-            tot = sum(x[1] for x in dump_dts)
-            flags.append({
-                "station_id": sid,
-                "channel": "rain_mm",
-                "start_utc": fmt_dt(s_dt),
-                "end_utc": fmt_dt(e_dt),
-                "issue": "Clogged funnel dump spike",
-                "action": "exclude",
-                "note": f"Recorded {tot:.1f} mm in {len(dump_dts)*10} min while all other stations recorded <2.0 mm/interval.",
-            })
+            for ep in group_episodes([x[0] for x in dump_dts], max_gap_hours=1):
+                tot = sum(clean[sid][t]["rain_mm"] for t in ep)
+                flags.append({
+                    "station_id": sid,
+                    "channel": "rain_mm",
+                    "start_utc": fmt_dt(ep[0]),
+                    "end_utc": fmt_dt(ep[-1]),
+                    "issue": "Clogged funnel dump spike",
+                    "action": "exclude",
+                    "note": f"Recorded {tot:.1f} mm in {len(ep) * 10} min while all other stations recorded <2.0 mm/interval.",
+                })
 
         zero_start = None
         for idx, dt in enumerate(dts):
@@ -640,24 +699,13 @@ def check_cross_station(clean, flags):
                                 "issue": "Clogged rain gauge zero-rain period",
                                 "action": "exclude",
                                 "note": (
-                                    f"Recorded 0.0 mm over {(zero_end-zero_start).total_seconds()/86400:.1f} days "
+                                    f"Recorded 0.0 mm over {(zero_end - zero_start).total_seconds() / 86400:.1f} days "
                                     f"while other stations recorded a median of {med_other:.1f} mm."
                                 ),
                             })
                     zero_start = None
 
-    # 5. Extreme-but-real (keep) events, grouped into contiguous episodes (gap <= 24h)
-    def group_episodes(dt_list, max_gap_hours=24):
-        if not dt_list:
-            return []
-        eps = [[dt_list[0]]]
-        for dt in dt_list[1:]:
-            if (dt - eps[-1][-1]).total_seconds() <= max_gap_hours * 3600:
-                eps[-1].append(dt)
-            else:
-                eps.append([dt])
-        return eps
-
+    # 5. Extreme-but-real (keep) weather events
     for sid in sids:
         dts = sorted(clean[sid].keys())
         cold = [dt for dt in dts if clean[sid][dt]["temp_c"] is not None and -35 < clean[sid][dt]["temp_c"] <= -15.0]
@@ -736,6 +784,9 @@ def main():
     args = parser.parse_args()
 
     pack_dir = Path(args.pack_dir)
+    if not pack_dir.is_dir():
+        raise SystemExit(f"Error: data pack directory not found: {pack_dir}")
+
     stations = load_stations(pack_dir)
     raw_data = {}
     gps_data = {}
@@ -751,11 +802,12 @@ def main():
 
     clean = build_clean_series(raw_data, clock_shifts)
     for sid in sorted(stations):
+        if sid not in clean:
+            continue
         clean_rows = [clean[sid][dt] for dt in sorted(clean[sid])]
-        check_single_station_channels(sid, clean_rows, flags)
+        check_single_station_channels(sid, clean_rows, stations[sid]["interval"], flags)
 
     check_cross_station(clean, flags)
-
     flags.sort(key=lambda f: (f["station_id"], f["start_utc"], f["channel"]))
 
     out_path = Path.cwd() / "flags.csv"
