@@ -146,6 +146,78 @@ class TestChecker(unittest.TestCase):
                 self.assertTrue(len(fl["issue"].strip()) > 0)
                 self.assertTrue(len(fl["note"].strip()) > 0)
 
+    def test_three_station_forward_jump_and_missing_gps(self):
+        """Verify 3-station pack, missing GPS file, and forward (+6h) clock jump."""
+        checker_path = Path(__file__).resolve().parent / "checker.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            pack_dir = tmp_path / "pack3"
+            (pack_dir / "data").mkdir(parents=True)
+            (pack_dir / "gps").mkdir(parents=True)
+
+            stations = [
+                ("S01", "Alpha", 40.0, -105.0, 1600),
+                ("S02", "Beta", 40.1, -105.1, 1600),
+                ("S03", "Gamma", 39.9, -105.2, 1600),
+            ]
+            with open(pack_dir / "stations.csv", "w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(["station_id", "name", "lat", "lon", "elevation_m", "installed", "logger_interval_min"])
+                for sid, name, lat, lon, elev in stations:
+                    w.writerow([sid, name, lat, lon, elev, "2024-01-01", 10])
+
+            start = datetime(2025, 3, 1, 0, 0)
+            n_steps = 10 * 144
+            for sid, _, lat, lon, elev in stations:
+                csv_rows = []
+                gps_lines = []
+                for i in range(n_steps):
+                    dt = start + timedelta(minutes=10 * i)
+                    hour = dt.hour + dt.minute / 60.0
+                    temp = 5.0 + 7.0 * math.sin((hour - 13.0) * math.pi / 12.0)
+                    rh = 50.0
+                    pres = 835.0
+                    wind = 8.0
+                    wdir = (100 + i * 5) % 360
+                    rain = 0.0
+                    ghi = max(0.0, 750.0 * math.sin((hour - 13.0) * math.pi / 12.0))
+                    if sid == "S02" and i == 300:
+                        rh = 104.0  # >100% RH fault
+                    ts_out = dt + timedelta(hours=6) if (sid == "S01" and i >= 5 * 144) else dt
+                    csv_rows.append([
+                        ts_out.strftime("%Y-%m-%d %H:%M"),
+                        f"{temp:.1f}", f"{rh:.1f}", f"{pres:.1f}",
+                        f"{wind:.1f}", f"{wdir}", f"{rain:.1f}", f"{ghi:.0f}",
+                    ])
+                    if sid != "S03" and i % 6 == 0:
+                        gps_lines.append(
+                            f"{ts_out.strftime('%Y-%m-%d %H:%M:%S')},$GPRMC,{dt.strftime('%H%M%S')}.00,A,"
+                            f"4000.0000,N,10500.0000,W,0.0,0.0,{dt.strftime('%d%m%y')},,,A*00"
+                        )
+                with open(pack_dir / "data" / f"{sid}.csv", "w", newline="", encoding="utf-8") as f:
+                    w = csv.writer(f)
+                    w.writerow(["timestamp_utc", "temp_c", "rh_pct", "pressure_hpa", "wind_kmh", "wind_dir_deg", "rain_mm", "ghi_wm2"])
+                    w.writerows(csv_rows)
+                if sid != "S03":
+                    with open(pack_dir / "gps" / f"{sid}.nmea", "w", encoding="utf-8") as f:
+                        f.write("\n".join(gps_lines) + "\n")
+
+            subprocess.run(
+                [sys.executable, str(checker_path), str(pack_dir)],
+                cwd=tmp_path,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            with open(tmp_path / "flags.csv", newline="", encoding="utf-8") as f:
+                flags = list(csv.DictReader(f))
+            keys = {(fl["station_id"], fl["channel"], fl["action"]) for fl in flags}
+            self.assertIn(("S01", "all", "correct"), keys)
+            self.assertIn(("S02", "rh_pct", "exclude"), keys)
+            # Forward +6h clock jump should NOT be falsely flagged as a missing telemetry gap
+            issues = [fl["issue"] for fl in flags if fl["station_id"] == "S01"]
+            self.assertNotIn("Missing telemetry gap", issues)
+
 
 if __name__ == "__main__":
     unittest.main()
