@@ -76,7 +76,10 @@ def load_station_csv(pack_dir: Path, sid: str):
             rec = {"idx": idx, "ts_str": ts_str, "dt": dt}
             for ch in CHANNELS:
                 val = r[ch].strip()
-                rec[ch] = float(val) if val != "" else None
+                if val == "" or val.lower() in ("na", "nan", "null", "none"):
+                    rec[ch] = None
+                else:
+                    rec[ch] = float(val)
             rows.append(rec)
     return rows
 
@@ -260,10 +263,12 @@ def build_clean_series(data, clock_shifts):
 
 
 def check_single_station_channels(sid, rows, flags):
-    # 1. Temp sentinel / physical spikes
+    # 1. Sentinel / physical bounds & contextual 1-sample spikes
+    flagged_spikes = set()
     for r in rows:
         t = r["temp_c"]
         if t is not None and (t <= -35.0 or t >= 45.0):
+            flagged_spikes.add((r["dt"], "temp_c"))
             flags.append({
                 "station_id": sid,
                 "channel": "temp_c",
@@ -273,6 +278,79 @@ def check_single_station_channels(sid, rows, flags):
                 "action": "exclude",
                 "note": f"Single-sample out-of-range reading of {t:.1f} C (typical I2C/sensor fault sentinel).",
             })
+        wd = r["wind_dir_deg"]
+        if wd is not None and (wd < 0.0 or wd > 360.0):
+            flags.append({
+                "station_id": sid,
+                "channel": "wind_dir_deg",
+                "start_utc": fmt_dt(r["dt"]),
+                "end_utc": fmt_dt(r["dt"]),
+                "issue": "Wind direction out of range",
+                "action": "exclude",
+                "note": f"Wind direction reading of {wd:.1f} deg is outside [0, 360].",
+            })
+        rn = r["rain_mm"]
+        if rn is not None and rn < 0.0:
+            flags.append({
+                "station_id": sid,
+                "channel": "rain_mm",
+                "start_utc": fmt_dt(r["dt"]),
+                "end_utc": fmt_dt(r["dt"]),
+                "issue": "Negative rainfall reading",
+                "action": "exclude",
+                "note": f"Recorded impossible negative rainfall of {rn:.1f} mm.",
+            })
+
+    # Contextual 1-sample spike detector (jumps >= thresh and immediately reverts)
+    for ch, thresh in [("temp_c", 12.0), ("pressure_hpa", 8.0), ("rh_pct", 50.0)]:
+        for i in range(1, len(rows) - 1):
+            v0, v1, v2 = rows[i - 1][ch], rows[i][ch], rows[i + 1][ch]
+            if v0 is None or v1 is None or v2 is None:
+                continue
+            if (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() > 600:
+                continue
+            if (rows[i + 1]["dt"] - rows[i]["dt"]).total_seconds() > 600:
+                continue
+            if abs(v1 - v0) >= thresh and abs(v1 - v2) >= thresh and abs(v2 - v0) < thresh * 0.5:
+                if (rows[i]["dt"], ch) not in flagged_spikes:
+                    flagged_spikes.add((rows[i]["dt"], ch))
+                    flags.append({
+                        "station_id": sid,
+                        "channel": ch,
+                        "start_utc": rows[i]["ts_str"],
+                        "end_utc": rows[i]["ts_str"],
+                        "issue": f"Isolated {ch} spike",
+                        "action": "exclude",
+                        "note": f"Single-sample spike to {v1:.1f} between {v0:.1f} and {v2:.1f}.",
+                    })
+
+    # 1b. Stuck wind vane (constant wind_dir_deg while wind_kmh >= 5.0 for >= 24 intervals)
+    vane_start = 0
+    for i in range(1, len(rows) + 1):
+        same_vane = (
+            i < len(rows)
+            and rows[i]["wind_dir_deg"] is not None
+            and rows[i]["wind_kmh"] is not None
+            and rows[i]["wind_kmh"] >= 5.0
+            and rows[i - 1]["wind_kmh"] is not None
+            and rows[i - 1]["wind_kmh"] >= 5.0
+            and rows[i]["wind_dir_deg"] == rows[i - 1]["wind_dir_deg"]
+            and (rows[i]["dt"] - rows[i - 1]["dt"]).total_seconds() <= 600
+        )
+        if not same_vane:
+            run_len = i - vane_start
+            if run_len >= 24:
+                val = rows[vane_start]["wind_dir_deg"]
+                flags.append({
+                    "station_id": sid,
+                    "channel": "wind_dir_deg",
+                    "start_utc": rows[vane_start]["ts_str"],
+                    "end_utc": rows[i - 1]["ts_str"],
+                    "issue": "Stuck wind vane",
+                    "action": "exclude",
+                    "note": f"Wind direction locked at {val:.0f} deg for {run_len} intervals ({run_len/6:.1f} hours) while wind >= 5 km/h.",
+                })
+            vane_start = i
 
     # 2. Flatline / stuck sensor check
     for ch, min_run in [("temp_c", 24), ("pressure_hpa", 24), ("rh_pct", 36)]:
@@ -589,6 +667,44 @@ def check_cross_station(clean, flags):
                     f"Peak 10-min wind of {mx:.1f} km/h aligns with elevated winds across neighboring stations during the same storm."
                 ),
             })
+
+    # 6. Cross-station GHI daytime blackout & nighttime offset checks
+    for sid in sids:
+        dts = sorted(clean[sid].keys())
+        dark_dts = []
+        night_lit_dts = []
+        for dt in dts:
+            g = clean[sid][dt]["ghi_wm2"]
+            med = other_median(sid, dt, "ghi_wm2")
+            if g is None or med is None:
+                continue
+            if g == 0.0 and med >= 300.0:
+                dark_dts.append(dt)
+            elif g >= 20.0 and med == 0.0:
+                night_lit_dts.append(dt)
+        for ep in group_episodes(dark_dts, max_gap_hours=2):
+            if len(ep) >= 6:
+                flags.append({
+                    "station_id": sid,
+                    "channel": "ghi_wm2",
+                    "start_utc": fmt_dt(ep[0]),
+                    "end_utc": fmt_dt(ep[-1]),
+                    "issue": "Daytime GHI sensor blackout",
+                    "action": "exclude",
+                    "note": f"Recorded 0 W/m2 for {len(ep)} intervals while neighboring stations averaged >= 300 W/m2.",
+                })
+        for ep in group_episodes(night_lit_dts, max_gap_hours=2):
+            if len(ep) >= 6:
+                mx = max(clean[sid][dt]["ghi_wm2"] for dt in ep)
+                flags.append({
+                    "station_id": sid,
+                    "channel": "ghi_wm2",
+                    "start_utc": fmt_dt(ep[0]),
+                    "end_utc": fmt_dt(ep[-1]),
+                    "issue": "Nighttime positive GHI offset",
+                    "action": "exclude",
+                    "note": f"Recorded up to {mx:.0f} W/m2 during {len(ep)} nighttime intervals when all other stations read 0 W/m2.",
+                })
 
 
 def main():
