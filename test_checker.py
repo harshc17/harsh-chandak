@@ -137,6 +137,15 @@ class TestChecker(unittest.TestCase):
             for item in expected:
                 self.assertIn(item, keys, f"Missing expected flag {item} in {keys}")
 
+            # Validate strict schema on every emitted row
+            valid_actions = {"exclude", "correct", "keep"}
+            for fl in flags:
+                self.assertIn(fl["action"], valid_actions)
+                datetime.strptime(fl["start_utc"], "%Y-%m-%d %H:%M")
+                datetime.strptime(fl["end_utc"], "%Y-%m-%d %H:%M")
+                self.assertTrue(len(fl["issue"].strip()) > 0)
+                self.assertTrue(len(fl["note"].strip()) > 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -158,6 +158,8 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
 
     # 2. Clock offset / jump via GPS NMEA
     clock_shift_info = None
+    interval = timedelta(minutes=meta["interval"])
+    clock_jump_gap_idx = None
     if offsets:
         bad_idx = [i for i, (_, _, d) in enumerate(offsets) if abs(d) > 300]
         if bad_idx:
@@ -166,11 +168,28 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
             shift_hours = -med_offset_sec / 3600.0
             jump_row_idx = None
             jump_csv_dt = offsets[first_bad][0].replace(second=0, microsecond=0)
+            # Backward timestamp step (e.g. -6h jump)
             for k in range(1, len(rows)):
                 if rows[k]["dt"] <= rows[k - 1]["dt"]:
                     if abs((rows[k]["dt"] - offsets[first_bad][0]).total_seconds()) < 7200:
                         jump_row_idx = k
                         jump_csv_dt = rows[k]["dt"]
+                        break
+            # Forward timestamp step (e.g. +6h jump creates a forward gap)
+            if jump_row_idx is None:
+                for k in range(1, len(rows)):
+                    if rows[k]["dt"] - rows[k - 1]["dt"] > interval * 2:
+                        if abs((rows[k]["dt"] - offsets[first_bad][0]).total_seconds()) < 7200:
+                            jump_row_idx = k
+                            jump_csv_dt = rows[k]["dt"]
+                            clock_jump_gap_idx = k
+                            break
+            # Fallback: first row near first_bad GPS timestamp
+            if jump_row_idx is None:
+                for k, r in enumerate(rows):
+                    if r["dt"] >= offsets[first_bad][0] - timedelta(minutes=60):
+                        jump_row_idx = k
+                        jump_csv_dt = r["dt"]
                         break
             end_csv_dt = rows[-1]["dt"]
             flags.append({
@@ -188,7 +207,6 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
             clock_shift_info = (jump_row_idx, med_offset_sec)
 
     # 3. Duplicate blocks & missing gaps in CSV
-    interval = timedelta(minutes=meta["interval"])
     seen = {}
     dup_dts = []
     for k, r in enumerate(rows):
@@ -215,6 +233,8 @@ def check_metadata_and_clock(sid, meta, rows, gps_info, flags):
         })
 
     for k in range(1, len(rows)):
+        if k == clock_jump_gap_idx:
+            continue
         diff = rows[k]["dt"] - rows[k - 1]["dt"]
         if diff > interval * 2:
             gap_start = rows[k - 1]["dt"] + interval
@@ -410,9 +430,12 @@ def check_cross_station(clean, flags):
     p_base = {}
     t_base = {}
     for s in sids:
-        dts_s = sorted(clean[s].keys())[:1008]
-        p_base[s] = statistics.median(clean[s][dt]["pressure_hpa"] for dt in dts_s if clean[s][dt]["pressure_hpa"] is not None)
-        t_base[s] = statistics.median(clean[s][dt]["temp_c"] for dt in dts_s if clean[s][dt]["temp_c"] is not None and -35 < clean[s][dt]["temp_c"] < 45)
+        all_s = sorted(clean[s].keys())
+        dts_s = all_s[:min(1008, max(144, len(all_s) // 4))]
+        p_vals = [clean[s][dt]["pressure_hpa"] for dt in dts_s if clean[s][dt]["pressure_hpa"] is not None]
+        t_vals = [clean[s][dt]["temp_c"] for dt in dts_s if clean[s][dt]["temp_c"] is not None and -35 < clean[s][dt]["temp_c"] < 45]
+        p_base[s] = statistics.median(p_vals) if p_vals else 0.0
+        t_base[s] = statistics.median(t_vals) if t_vals else 0.0
 
     def other_median(target_sid, dt, ch, base=None):
         vals = []
@@ -425,7 +448,7 @@ def check_cross_station(clean, flags):
             if ch == "temp_c" and (v <= -35 or v >= 45):
                 continue
             vals.append(v - base[s] if base else v)
-        if len(vals) < 3:
+        if len(vals) < 2:
             return None
         return statistics.median(vals)
 
