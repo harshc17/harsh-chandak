@@ -2,8 +2,7 @@ Harsh Chandak
 
 
 
-Video link - https://drive.google.com/uc?id=1sMoGrHFkjFU4cLJEt8oYVgJ1nOnmkfDL&export=download
-
+Video link - https://drive.google.com/file/d/1sMoGrHFkjFU4cLJEt8oYVgJ1nOnmkfDL/view?usp=sharing
 
 # Ridgeline Weather Network — Data Quality Checker
 
