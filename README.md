@@ -1,7 +1,7 @@
 Harsh Chandak
-[your.email@example.com]
-[Unlisted YouTube / Google Drive 3-minute video link]
-Run: python checker.py <path_to_data_pack>
+harsh.chandak@mitwpu.edu.in
+Video link - https://drive.google.com/uc?id=1sMoGrHFkjFU4cLJEt8oYVgJ1nOnmkfDL&export=download
+
 
 # Ridgeline Weather Network — Data Quality Checker
 
